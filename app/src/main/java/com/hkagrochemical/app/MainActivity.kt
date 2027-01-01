@@ -163,6 +163,7 @@ fun AgroApp() {
     var state by remember { mutableStateOf("") }
     var crop by remember { mutableStateOf("") }
     var diseaseSearch by remember { mutableStateOf("") }
+    var productSearch by remember { mutableStateOf("") }
     var symptoms by remember { mutableStateOf("") }
     var product by remember { mutableStateOf("") }
     var weatherCity by remember { mutableStateOf("") }
@@ -216,7 +217,8 @@ fun AgroApp() {
                 item { Text("उत्पाद श्रेणियाँ | Product Categories", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold) }
                 items(categories) { c -> ElevatedCard(Modifier.fillMaxWidth()) { Text(c, Modifier.padding(16.dp), fontWeight = FontWeight.SemiBold) } }
                 item { Text("कंपनी उत्पाद कैटलॉग | Company Products", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold) }
-                items(products) { p ->
+                item { OutlinedTextField(productSearch, { productSearch = it }, label = { Text("दवा / कंपनी / श्रेणी खोजें") }, modifier = Modifier.fillMaxWidth()) }
+                items(products.filter { productSearch.isBlank() || it.name.contains(productSearch, true) || it.company.contains(productSearch, true) || it.type.contains(productSearch, true) || it.note.contains(productSearch, true) }) { p ->
                     ElevatedCard(Modifier.fillMaxWidth()) {
                         Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                             productPhotos[p.name]?.let { photo ->
