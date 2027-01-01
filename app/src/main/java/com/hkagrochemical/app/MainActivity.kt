@@ -223,7 +223,12 @@ fun AgroApp() {
                     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                         Text("श्रेणी चुनें", style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.SemiBold)
                         Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                            listOf("सभी", "कीटनाशक", "फफूंदनाशक", "खरपतवारनाशक", "पोषक तत्व").forEach { category ->
+                            listOf("सभी", "कीटनाशक", "फफूंदनाशक").forEach { category ->
+                                FilterChip(selected = selectedProductCategory == category, onClick = { selectedProductCategory = category }, label = { Text(category) })
+                            }
+                        }
+                        Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                            listOf("खरपतवारनाशक", "पोषक तत्व").forEach { category ->
                                 FilterChip(selected = selectedProductCategory == category, onClick = { selectedProductCategory = category }, label = { Text(category) })
                             }
                         }
