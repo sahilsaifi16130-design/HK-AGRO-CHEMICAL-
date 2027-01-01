@@ -101,11 +101,15 @@ fun AgroApp() {
     val productPhotos = mapOf(
         "Ulala" to "https://in.upl-ltd.com/product_images/ULALA.png",
         "Saaf" to "https://www.shetakariraja.com/web/image/product.template/411/image_1920?unique=cd7ad49",
+        "Sweep Power" to "https://www.shetakariraja.com/web/image/product.template/407/image_1920?unique=006bf42",
         "Confidor" to "https://www.cropscience.bayer.in/wp-content/uploads/2024/04/confidor-slide-2.png",
-        "Folicur" to "https://www.shetakariraja.com/web/image/product.template/552/image_1920?unique=ca4e1f6",
+        "Decis 2.8" to "https://d21wnpygiixlkt.cloudfront.net/assets/Crop%20Protection%20Content/CP%20products/Insecticides%20final%20packshots/Decis-2.8-Packshot.jpg",
+        "Folicur" to "https://www.shetakariraja.com/web/image/product.template/552/image_1920?unique=ecd681b",
         "Nativo" to "https://d21wnpygiixlkt.cloudfront.net/assets/Crop%20Protection%20Content/CP%20products/Fungicides%20final%20packshots/Nativo-new%20packshot.jpg",
+        "Roundup Speed" to "https://d21wnpygiixlkt.cloudfront.net/assets/Crop%20Protection%20Content/CP%20products/Herbicides%20final%20packshots/Roundup-Speed-Packshot.jpg",
         "Vesnit Complete" to "https://crop-protection.basf.in/sites/basf.in/files/inline-images/Vesnit%20Complete%201.2%20L.png",
-        "Acrobat Complete" to "https://dujjhct8zer0r.cloudfront.net/media/prod_image/16630752271766492492.webp"
+        "Acrobat Complete" to "https://dujjhct8zer0r.cloudfront.net/media/prod_image/16630752271766492492.webp",
+        "Exponus" to "https://crop-protection.basf.in/sites/basf.in/files/2022-06/17_ml_dlb.png"
     )
     val products = listOf(
         AgroProduct("UPL", "Ulala", "कीटनाशक / Insecticide", "कंपनी के अनुसार: रस चूसने वाले कीटों के लिए। फसल और कीट के अनुसार लेबल जाँचें।", "https://www.upl-ltd.com/in"),
