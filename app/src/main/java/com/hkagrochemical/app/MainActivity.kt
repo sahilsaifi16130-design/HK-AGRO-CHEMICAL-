@@ -168,6 +168,9 @@ fun AgroApp() {
     var weatherCity by remember { mutableStateOf("") }
     var weather by remember { mutableStateOf("शहर लिखकर मौसम देखें। / Enter a city to check weather.") }
     var loadingWeather by remember { mutableStateOf(false) }
+    var cropStage by remember { mutableStateOf("") }
+    var cropAgeDays by remember { mutableStateOf("") }
+    var cropCarePlan by remember { mutableStateOf("फसल, अवस्था और बुवाई के दिन भरकर देखभाल योजना बनाएँ।") }
     var cropPhoto by remember { mutableStateOf<Uri?>(null) }
     var cropCameraPhoto by remember { mutableStateOf<ImageBitmap?>(null) }
     var aiConsent by remember { mutableStateOf(false) }
@@ -259,6 +262,20 @@ fun AgroApp() {
                     }, modifier = Modifier.fillMaxWidth()) { Text(if (loadingWeather) "मौसम देखा जा रहा है..." else "मौसम देखें / Get Weather") }
                 }
                 item { ElevatedCard(Modifier.fillMaxWidth()) { Text(weather, Modifier.padding(16.dp)) } }
+                item {
+                    Text("🌱 स्मार्ट फसल देखभाल योजना | Smart Crop Care Plan", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
+                    ElevatedCard(Modifier.fillMaxWidth()) {
+                        Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                            Text("Plantix जैसे खेती मार्गदर्शन: फसल की अवस्था के अनुसार सामान्य सलाह", style = MaterialTheme.typography.bodyMedium)
+                            OutlinedTextField(cropStage, { cropStage = it }, label = { Text("फसल की अवस्था (बुवाई / अंकुरण / बढ़वार / फूल / फल)") }, modifier = Modifier.fillMaxWidth())
+                            OutlinedTextField(cropAgeDays, { cropAgeDays = it }, label = { Text("बुवाई के बाद कितने दिन हुए? (वैकल्पिक)") }, modifier = Modifier.fillMaxWidth())
+                            Button(onClick = { cropCarePlan = getCropCarePlan(crop, cropStage, cropAgeDays, weather) }, modifier = Modifier.fillMaxWidth()) {
+                                Text("मेरी फसल की देखभाल योजना बनाएँ")
+                            }
+                            Text(cropCarePlan, style = MaterialTheme.typography.bodyMedium)
+                        }
+                    }
+                }
                 item { Text("फसल की बीमारी / Crop Problem", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold) }
                 item { OutlinedTextField(crop, { crop = it }, label = { Text("फसल का नाम / Crop") }, modifier = Modifier.fillMaxWidth()) }
                 item { OutlinedTextField(symptoms, { symptoms = it }, label = { Text("बीमारी या लक्षण / Symptoms") }, modifier = Modifier.fillMaxWidth(), minLines = 3) }
@@ -359,6 +376,30 @@ fun AgroApp() {
             }
         }
     }
+}
+
+private fun getCropCarePlan(crop: String, stage: String, ageDays: String, weather: String): String {
+    if (crop.isBlank()) return "पहले फसल का नाम लिखें।"
+    if (stage.isBlank()) return "फसल की अवस्था लिखें, जैसे अंकुरण, बढ़वार, फूल या फल बनना।"
+    val stageAdvice = when {
+        stage.contains("बुवाई") || stage.contains("sowing", true) ->
+            "बुवाई से पहले मिट्टी की जाँच कराएँ, स्थानीय कृषि विश्वविद्यालय/KVK की सिफारिश वाली किस्म और प्रमाणित बीज चुनें। बीज दर, गहराई और कतार दूरी फसल व किस्म के अनुसार रखें।"
+        stage.contains("अंकुर") || stage.contains("germ", true) ->
+            "अंकुरण समान है या नहीं खेत में देखें। खाली जगहों पर समय रहते सुधार करें, जलभराव न होने दें और खरपतवार की शुरुआती निगरानी करें।"
+        stage.contains("बढ़") || stage.contains("vegetative", true) ->
+            "पौधों की बढ़वार, पत्तियों का रंग और खेत में पौधों की समानता देखें। सिंचाई मिट्टी की नमी के अनुसार करें; उर्वरक की मात्रा मिट्टी परीक्षण और स्थानीय अनुशंसा से तय करें।"
+        stage.contains("फूल") || stage.contains("flower", true) ->
+            "फूल आने पर पानी की कमी और जलभराव दोनों से बचाएँ। परागण करने वाले कीटों की रक्षा करें और कीट/रोग की नियमित निगरानी करें।"
+        stage.contains("फल") || stage.contains("दाना") || stage.contains("grain", true) || stage.contains("fruit", true) ->
+            "फल/दाना बनने के समय खेत की नमी स्थिर रखें। रोग, कीट और पोषक तत्वों के लक्षण देखें; कटाई का समय फसल की परिपक्वता के अनुसार तय करें।"
+        else -> "पौधों की नियमित निगरानी करें, खेत से खरपतवार हटाएँ, जलनिकास ठीक रखें और सिंचाई/पोषण स्थानीय फसल अनुशंसा के अनुसार करें।"
+    }
+    val ageLine = ageDays.toIntOrNull()?.let { "बुवाई के बाद दर्ज अवधि: $it दिन। सही कार्य-समय फसल, किस्म, मौसम और क्षेत्र पर निर्भर करता है।" }
+        ?: "बुवाई के बाद के दिन दर्ज नहीं हैं; चाहें तो दिन लिखकर योजना को बेहतर संदर्भ दें।"
+    val weatherLine = if (weather.contains("तापमान") || weather.contains("Temperature", true))
+        "मौसम संदर्भ: मौसम कार्ड में दिख रही स्थिति देखें; बारिश/तेज हवा के समय छिड़काव न करें।"
+        else "मौसम देखकर सिंचाई और खेत के काम तय करें; बारिश की संभावना में जलनिकास खुला रखें।"
+    return "फसल: $crop\\nअवस्था: $stage\\n$ageLine\\n\\nअभी के काम:\\n1. $stageAdvice\\n2. खेत का निरीक्षण सप्ताह में कम-से-कम 2 बार करें और प्रभावित पौधों की फोटो रखें।\\n3. पानी व पोषण का निर्णय मिट्टी परीक्षण और स्थानीय कृषि सलाह से करें।\\n4. किसी भी कीटनाशक/फफूंदनाशक का चयन तभी करें जब समस्या की पुष्टि हो; फसल पर स्वीकृत लेबल और विशेषज्ञ की सलाह के बिना दवा/खुराक न अपनाएँ।\\n$weatherLine\\n\\nयह सामान्य मार्गदर्शन है, क्षेत्र-विशिष्ट कृषि सलाह का विकल्प नहीं।"
 }
 
 private fun fetchWeather(city: String): String {
