@@ -349,6 +349,22 @@ fun AgroApp() {
                 if (selectedTab == "स्कैन") {
                 item { Text("फसल की बीमारी / Crop Problem", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold) }
                 item { OutlinedTextField(crop, { crop = it }, label = { Text("फसल का नाम / Crop") }, modifier = Modifier.fillMaxWidth()) }
+                item {
+                    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                        Text("जल्दी फसल चुनें | Quick crop selection", style = MaterialTheme.typography.labelLarge)
+                        Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                            listOf("धान", "टमाटर", "आलू", "मक्का").forEach { c ->
+                                FilterChip(selected = crop == c, onClick = { crop = c }, label = { Text(c) })
+                            }
+                        }
+                        Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                            listOf("सेब", "अंगूर", "संतरा", "सोयाबीन").forEach { c ->
+                                FilterChip(selected = crop == c, onClick = { crop = c }, label = { Text(c) })
+                            }
+                        }
+                        Text("AI फोटो जाँच में कुछ चुनी हुई फसलें ही समर्थित हैं; अन्य फसलों के लिए रोग लाइब्रेरी और विशेषज्ञ सलाह देखें।", style = MaterialTheme.typography.bodySmall)
+                    }
+                }
                 item { OutlinedTextField(symptoms, { symptoms = it }, label = { Text("बीमारी या लक्षण / Symptoms") }, modifier = Modifier.fillMaxWidth(), minLines = 3) }
                 item {
                     ElevatedCard(Modifier.fillMaxWidth()) {
