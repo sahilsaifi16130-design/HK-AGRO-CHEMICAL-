@@ -8,11 +8,15 @@ import androidx.activity.compose.setContent
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
+import android.graphics.BitmapFactory
+import androidx.compose.foundation.Image
+import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
@@ -45,6 +49,8 @@ fun AgroApp() {
     var productPhoto by remember { mutableStateOf<Uri?>(null) }
     val cropPicker = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { cropPhoto = it }
     val productPicker = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { productPhoto = it }
+    val cropPreview = remember(cropPhoto) { cropPhoto?.let { uri -> try { context.contentResolver.openInputStream(uri)?.use { BitmapFactory.decodeStream(it)?.asImageBitmap() } } catch (_: Exception) { null } } }
+    val productPreview = remember(productPhoto) { productPhoto?.let { uri -> try { context.contentResolver.openInputStream(uri)?.use { BitmapFactory.decodeStream(it)?.asImageBitmap() } } catch (_: Exception) { null } } }
 
     MaterialTheme(colorScheme = lightColorScheme(primary = androidx.compose.ui.graphics.Color(0xFF287A3D))) {
         Scaffold(topBar = { TopAppBar(title = { Text("🌿 H.K AGRO CHEMICAL", fontWeight = FontWeight.Bold) }) }) { pad ->
@@ -70,11 +76,13 @@ fun AgroApp() {
                 item {
                     OutlinedButton(onClick = { cropPicker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) }, modifier = Modifier.fillMaxWidth()) { Text(if (cropPhoto == null) "बीमारी की फोटो चुनें / Add disease photo" else "बीमारी की फोटो चुनी गई / Disease photo selected") }
                 }
+                item { cropPreview?.let { preview -> ElevatedCard(Modifier.fillMaxWidth()) { Image(bitmap = preview, contentDescription = "Crop disease photo", modifier = Modifier.fillMaxWidth().height(190.dp)) } } }
                 item { Text("दवाई / Product Photo", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold) }
                 item { OutlinedTextField(product, { product = it }, label = { Text("दवाई / उत्पाद का नाम") }, modifier = Modifier.fillMaxWidth()) }
                 item {
                     OutlinedButton(onClick = { productPicker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) }, modifier = Modifier.fillMaxWidth()) { Text(if (productPhoto == null) "दवाई के पैक की फोटो चुनें / Add product photo" else "दवाई की फोटो चुनी गई / Product photo selected") }
                 }
+                item { productPreview?.let { preview -> ElevatedCard(Modifier.fillMaxWidth()) { Image(bitmap = preview, contentDescription = "Medicine package photo", modifier = Modifier.fillMaxWidth().height(190.dp)) } } }
                 item { Text("ग्राहक पंजीकरण | Customer Details", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold) }
                 item { OutlinedTextField(name, { name = it }, label = { Text("नाम / Name") }, modifier = Modifier.fillMaxWidth()) }
                 item { OutlinedTextField(mobile, { mobile = it }, label = { Text("मोबाइल / Mobile") }, modifier = Modifier.fillMaxWidth()) }
