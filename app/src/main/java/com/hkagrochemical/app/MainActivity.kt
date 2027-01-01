@@ -171,6 +171,7 @@ fun AgroApp() {
     var cropPhoto by remember { mutableStateOf<Uri?>(null) }
     var cropCameraPhoto by remember { mutableStateOf<ImageBitmap?>(null) }
     var aiConsent by remember { mutableStateOf(false) }
+    var aiTask by remember { mutableStateOf("रोग") }
     var aiLoading by remember { mutableStateOf(false) }
     var aiResult by remember { mutableStateOf("फोटो चुनकर सहमति दें, फिर AI जाँच चलाएँ।") }
     val scope = rememberCoroutineScope()
@@ -293,7 +294,11 @@ fun AgroApp() {
                 item {
                     cropCameraPhoto?.let { preview -> ElevatedCard(Modifier.fillMaxWidth()) { Column(Modifier.padding(8.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) { Text("कैमरे से ली गई फोटो / Camera photo", fontWeight = FontWeight.Bold); Image(bitmap = preview, contentDescription = "Camera crop disease photo", modifier = Modifier.fillMaxWidth().height(210.dp)) } } }
                     if (cropCameraPhoto == null) cropPreview?.let { preview -> ElevatedCard(Modifier.fillMaxWidth()) { Image(bitmap = preview, contentDescription = "Crop disease photo", modifier = Modifier.fillMaxWidth().height(190.dp)) } }
-                    Text("AI से बीमारी की शुरुआती पहचान / AI disease screening", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                    Text("फसल की समस्या पहचानें / Crop health scan", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        FilterChip(selected = aiTask == "रोग", onClick = { aiTask = "रोग" }, label = { Text("🌿 रोग पहचानें") })
+                        FilterChip(selected = aiTask == "कीट", onClick = { aiTask = "कीट" }, label = { Text("🐛 कीट पहचानें") })
+                    }
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Checkbox(checked = aiConsent, onCheckedChange = { aiConsent = it })
                         Text("मैं सहमत हूँ: यह फसल की फोटो बाहरी मुफ्त AI सर्वर पर जाँच के लिए भेजी जाएगी।", style = MaterialTheme.typography.bodySmall)
@@ -308,7 +313,7 @@ fun AgroApp() {
                                 aiLoading = true
                                 aiResult = "AI जाँच चल रही है… सर्वर उपलब्ध न होने पर दोबारा कोशिश करें।"
                                 scope.launch {
-                                    aiResult = try { classifyCropPhoto(bytes, crop) } catch (e: Exception) { "AI सेवा अभी उपलब्ध नहीं है: ${e.message ?: "कृपया बाद में कोशिश करें"}" }
+                                    aiResult = try { classifyCropPhoto(bytes, crop, aiTask) } catch (e: Exception) { "AI सेवा अभी उपलब्ध नहीं है: ${e.message ?: "कृपया बाद में कोशिश करें"}" }
                                     aiLoading = false
                                 }
                             }
@@ -442,10 +447,11 @@ private fun decodeCropBitmap(context: android.content.Context, uri: Uri): Bitmap
     } catch (_: Exception) { null }
 }
 
-private suspend fun classifyCropPhoto(photoBytes: ByteArray, selectedCrop: String): String = withContext(Dispatchers.IO) {
+private suspend fun classifyCropPhoto(photoBytes: ByteArray, selectedCrop: String, task: String): String = withContext(Dispatchers.IO) {
+    val isPest = task == "कीट"
     val cropKey = canonicalCropName(selectedCrop)
-    if (cropKey.isBlank()) return@withContext "इस AI मॉडल में अभी '$selectedCrop' फसल समर्थित नहीं है। गलत बीमारी बताने के बजाय जाँच रोक दी गई है। इस फसल के लिए कृषि विशेषज्ञ/KVK से पुष्टि करें।"
-    val endpoint = if (cropKey == "rice") "paddy-disease" else "plant-disease"
+    if (!isPest && cropKey.isBlank()) return@withContext "इस AI मॉडल में अभी '$selectedCrop' फसल समर्थित नहीं है। गलत बीमारी बताने के बजाय जाँच रोक दी गई है। इस फसल के लिए कृषि विशेषज्ञ/KVK से पुष्टि करें।"
+    val endpoint = when { isPest -> "pest"; cropKey == "rice" -> "paddy-disease"; else -> "plant-disease" }
     val boundary = "----HKAgroBoundary" + System.currentTimeMillis()
     val connection = (URL("https://premo625-agrivisor-api.hf.space/predict/$endpoint").openConnection() as HttpURLConnection).apply {
         requestMethod = "POST"
@@ -470,11 +476,39 @@ private suspend fun classifyCropPhoto(photoBytes: ByteArray, selectedCrop: Strin
         if (status !in 200..299) "AI सर्वर ने जवाब नहीं दिया (HTTP $status)। थोड़ी देर बाद कोशिश करें।"
         else {
             val json = try { JSONObject(body) } catch (_: Exception) { JSONObject().put("response", body) }
-            formatCropAiResult(json, body, cropKey)
+            if (isPest) formatPestAiResult(json, body) else formatCropAiResult(json, body, cropKey)
         }
     } finally { connection.disconnect() }
 }
 
+
+private fun formatPestAiResult(json: JSONObject, rawBody: String): String {
+    val nested = json.optJSONObject("prediction")
+        ?: json.optJSONObject("result")
+        ?: json.optJSONObject("data")
+        ?: json
+    fun pick(vararg keys: String): String? {
+        for (key in keys) {
+            val value = nested.opt(key)
+            if (value != null && value != JSONObject.NULL && value !is JSONObject && value !is JSONArray) {
+                val text = value.toString().trim()
+                if (text.isNotEmpty() && text != "null") return text
+            }
+        }
+        return null
+    }
+    val label = pick("class_name", "pest", "pest_name", "label", "prediction", "class")
+    val confidence = pick("confidence_percent", "confidence", "score")
+    if (label.isNullOrBlank()) {
+        return "कीट पहचान का जवाब मिला, लेकिन नाम साफ़ नहीं मिला।\nतकनीकी जवाब: $rawBody\n\nकृपया साफ़ फोटो लें और कृषि विशेषज्ञ/KVK से पुष्टि करें।"
+    }
+    val score = confidence?.toDoubleOrNull()?.let { if (it <= 1.0) it * 100.0 else it }
+    return buildString {
+        append("संभावित कीट: ").append(label.replace("_", " ")).append("\n")
+        if (score != null) append("मॉडल confidence: ").append(String.format(java.util.Locale.US, "%.1f%%", score)).append("\n")
+        append("\nयह AI की शुरुआती स्क्रीनिंग है, पक्की पहचान नहीं। इस परिणाम के आधार पर कीटनाशक या खुराक अपने-आप तय नहीं की गई है। फसल, कीट और भारत में वर्तमान स्वीकृत लेबल की पुष्टि कृषि विशेषज्ञ/KVK से करें।")
+    }
+}
 
 private fun formatCropAiResult(json: JSONObject, rawBody: String, expectedCrop: String): String {
     fun firstText(obj: JSONObject, keys: List<String>): String? {
