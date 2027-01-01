@@ -12,6 +12,8 @@ import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
 import android.graphics.BitmapFactory
 import android.graphics.Bitmap
+import android.graphics.Matrix
+import androidx.exifinterface.media.ExifInterface
 import androidx.compose.ui.graphics.asAndroidBitmap
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -151,8 +153,8 @@ fun AgroApp() {
         }
     }
     val productPicker = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { productPhoto = it }
-    val cropPreview = remember(cropPhoto) { cropPhoto?.let { uri -> try { context.contentResolver.openInputStream(uri)?.use { BitmapFactory.decodeStream(it)?.asImageBitmap() } } catch (_: Exception) { null } } }
-    val cropImageBytes = remember(cropPhoto, cropCameraPhoto) { try { val bmp = cropCameraPhoto?.asAndroidBitmap() ?: cropPhoto?.let { uri -> context.contentResolver.openInputStream(uri)?.use { BitmapFactory.decodeStream(it) } }; bmp?.let { image -> ByteArrayOutputStream().use { out -> image.compress(Bitmap.CompressFormat.JPEG, 85, out); out.toByteArray() } } } catch (_: Exception) { null } }
+    val cropPreview = remember(cropPhoto) { cropPhoto?.let { uri -> decodeCropBitmap(context, uri)?.asImageBitmap() } }
+    val cropImageBytes = remember(cropPhoto, cropCameraPhoto) { try { val bmp = cropCameraPhoto?.asAndroidBitmap() ?: cropPhoto?.let { uri -> decodeCropBitmap(context, uri) }; bmp?.let { image -> ByteArrayOutputStream().use { out -> image.compress(Bitmap.CompressFormat.JPEG, 90, out); out.toByteArray() } } } catch (_: Exception) { null } }
     val productPreview = remember(productPhoto) { productPhoto?.let { uri -> try { context.contentResolver.openInputStream(uri)?.use { BitmapFactory.decodeStream(it)?.asImageBitmap() } } catch (_: Exception) { null } } }
 
     MaterialTheme(colorScheme = lightColorScheme(primary = androidx.compose.ui.graphics.Color(0xFF287A3D))) {
@@ -377,6 +379,31 @@ private fun canonicalCropName(value: String): String {
         v.contains("स्क्वैश") || v.contains("squash") -> "squash"
         else -> ""
     }
+}
+
+
+private fun decodeCropBitmap(context: android.content.Context, uri: Uri): Bitmap? {
+    return try {
+        val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+        context.contentResolver.openInputStream(uri)?.use { BitmapFactory.decodeStream(it, null, bounds) }
+        if (bounds.outWidth <= 0 || bounds.outHeight <= 0) return null
+        var sample = 1
+        while (maxOf(bounds.outWidth / sample, bounds.outHeight / sample) > 1800) sample *= 2
+        val options = BitmapFactory.Options().apply { inSampleSize = sample; inPreferredConfig = Bitmap.Config.ARGB_8888 }
+        val bitmap = context.contentResolver.openInputStream(uri)?.use { BitmapFactory.decodeStream(it, null, options) } ?: return null
+        val orientation = context.contentResolver.openInputStream(uri)?.use { ExifInterface(it).getAttributeInt(ExifInterface.TAG_ORIENTATION, ExifInterface.ORIENTATION_NORMAL) } ?: ExifInterface.ORIENTATION_NORMAL
+        val matrix = Matrix()
+        when (orientation) {
+            ExifInterface.ORIENTATION_ROTATE_90 -> matrix.postRotate(90f)
+            ExifInterface.ORIENTATION_ROTATE_180 -> matrix.postRotate(180f)
+            ExifInterface.ORIENTATION_ROTATE_270 -> matrix.postRotate(270f)
+            ExifInterface.ORIENTATION_FLIP_HORIZONTAL -> matrix.preScale(-1f, 1f)
+            ExifInterface.ORIENTATION_FLIP_VERTICAL -> matrix.preScale(1f, -1f)
+            ExifInterface.ORIENTATION_TRANSPOSE -> { matrix.preScale(-1f, 1f); matrix.postRotate(270f) }
+            ExifInterface.ORIENTATION_TRANSVERSE -> { matrix.preScale(-1f, 1f); matrix.postRotate(90f) }
+        }
+        if (matrix.isIdentity) bitmap else Bitmap.createBitmap(bitmap, 0, 0, bitmap.width, bitmap.height, matrix, true).also { if (it !== bitmap) bitmap.recycle() }
+    } catch (_: Exception) { null }
 }
 
 private suspend fun classifyCropPhoto(photoBytes: ByteArray, selectedCrop: String): String = withContext(Dispatchers.IO) {
