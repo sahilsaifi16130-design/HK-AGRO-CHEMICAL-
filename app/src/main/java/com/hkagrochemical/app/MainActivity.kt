@@ -216,6 +216,47 @@ fun AgroApp() {
                         }
                     }
                 }
+                if (selectedTab == "होम") {
+                    item {
+                        ElevatedCard(Modifier.fillMaxWidth()) {
+                            Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                                Text("नमस्ते किसान भाई! 🌱", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
+                                Text("फसल की फोटो से शुरुआती रोग जाँच, फसल जानकारी और खेती की जरूरी सुविधाएँ एक जगह।")
+                                Button(onClick = { selectedTab = "स्कैन" }, modifier = Modifier.fillMaxWidth()) { Text("📷 फसल की बीमारी स्कैन करें") }
+                                OutlinedButton(onClick = { selectedTab = "रोग" }, modifier = Modifier.fillMaxWidth()) { Text("🌿 फसल और रोग लाइब्रेरी खोलें") }
+                            }
+                        }
+                    }
+                    item {
+                        Text("कृषि सुविधाएँ | Farm Tools", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
+                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            ElevatedCard(Modifier.weight(1f)) {
+                                Column(Modifier.fillMaxWidth().clickable { selectedTab = "उत्पाद" }.padding(12.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                                    Text("🧴", style = MaterialTheme.typography.headlineMedium)
+                                    Text("दवा कैटलॉग", fontWeight = FontWeight.SemiBold)
+                                    Text("कंपनी उत्पाद", style = MaterialTheme.typography.bodySmall)
+                                }
+                            }
+                            ElevatedCard(Modifier.weight(1f)) {
+                                Column(Modifier.fillMaxWidth().clickable { selectedTab = "मौसम" }.padding(12.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                                    Text("☀️", style = MaterialTheme.typography.headlineMedium)
+                                    Text("मौसम", fontWeight = FontWeight.SemiBold)
+                                    Text("तापमान व बारिश", style = MaterialTheme.typography.bodySmall)
+                                }
+                            }
+                        }
+                    }
+                    item {
+                        ElevatedCard(Modifier.fillMaxWidth()) {
+                            Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                                Text("फसल सुरक्षा के जरूरी कदम", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                                Text("• खेत का नियमित निरीक्षण करें और प्रभावित पौधों की साफ फोटो लें।")
+                                Text("• रोग या कीट की पुष्टि के बाद ही उत्पाद चुनें।")
+                                Text("• हमेशा फसल पर स्वीकृत लेबल, मात्रा और सुरक्षा निर्देश मानें।")
+                            }
+                        }
+                    }
+                }
                 if (selectedTab == "उत्पाद") {
                 item { Text("उत्पाद श्रेणियाँ | Product Categories", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold) }
                 items(categories) { c -> ElevatedCard(Modifier.fillMaxWidth()) { Text(c, Modifier.padding(16.dp), fontWeight = FontWeight.SemiBold) } }
