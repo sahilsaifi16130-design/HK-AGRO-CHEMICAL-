@@ -253,12 +253,13 @@ fun AgroApp() {
                         onClick = {
                             val bytes = cropImageBytes
                             if (bytes == null) { aiResult = "पहले कैमरे या गैलरी से साफ पत्ती की फोटो चुनें।" }
+                            else if (crop.isBlank()) { aiResult = "पहले फसल का नाम लिखें, जैसे धान, टमाटर या आलू।" }
                             else if (!aiConsent) { aiResult = "AI जाँच से पहले फोटो भेजने की सहमति जरूरी है।" }
                             else {
                                 aiLoading = true
                                 aiResult = "AI जाँच चल रही है… सर्वर उपलब्ध न होने पर दोबारा कोशिश करें।"
                                 scope.launch {
-                                    aiResult = try { classifyCropPhoto(bytes) } catch (e: Exception) { "AI सेवा अभी उपलब्ध नहीं है: ${e.message ?: "कृपया बाद में कोशिश करें"}" }
+                                    aiResult = try { classifyCropPhoto(bytes, crop) } catch (e: Exception) { "AI सेवा अभी उपलब्ध नहीं है: ${e.message ?: "कृपया बाद में कोशिश करें"}" }
                                     aiLoading = false
                                 }
                             }
@@ -322,9 +323,34 @@ private fun fetchWeather(city: String): String {
 }
 
 
-private suspend fun classifyCropPhoto(photoBytes: ByteArray): String = withContext(Dispatchers.IO) {
+private fun canonicalCropName(value: String): String {
+    val v = value.lowercase(java.util.Locale.ROOT).replace("_", " ").replace("-", " ").trim()
+    return when {
+        v.contains("धान") || v.contains("rice") || v.contains("paddy") -> "rice"
+        v.contains("टमाटर") || v.contains("tomato") -> "tomato"
+        v.contains("आलू") || v.contains("potato") -> "potato"
+        v.contains("मक्का") || v.contains("corn") || v.contains("maize") -> "corn"
+        v.contains("सेब") || v.contains("apple") -> "apple"
+        v.contains("अंगूर") || v.contains("grape") -> "grape"
+        v.contains("संतरा") || v.contains("orange") || v.contains("citrus") -> "orange"
+        v.contains("आड़ू") || v.contains("peach") -> "peach"
+        v.contains("शिमला मिर्च") || v.contains("bell pepper") || v.contains("capsicum") || v.contains("pepper") -> "pepper"
+        v.contains("सोयाबीन") || v.contains("soybean") || v.contains("soya") -> "soybean"
+        v.contains("स्ट्रॉबेरी") || v.contains("strawberry") -> "strawberry"
+        v.contains("ब्लूबेरी") || v.contains("blueberry") -> "blueberry"
+        v.contains("चेरी") || v.contains("cherry") -> "cherry"
+        v.contains("रास्पबेरी") || v.contains("raspberry") -> "raspberry"
+        v.contains("स्क्वैश") || v.contains("squash") -> "squash"
+        else -> ""
+    }
+}
+
+private suspend fun classifyCropPhoto(photoBytes: ByteArray, selectedCrop: String): String = withContext(Dispatchers.IO) {
+    val cropKey = canonicalCropName(selectedCrop)
+    if (cropKey.isBlank()) return@withContext "इस AI मॉडल में अभी '$selectedCrop' फसल समर्थित नहीं है। गलत बीमारी बताने के बजाय जाँच रोक दी गई है। इस फसल के लिए कृषि विशेषज्ञ/KVK से पुष्टि करें।"
+    val endpoint = if (cropKey == "rice") "paddy-disease" else "plant-disease"
     val boundary = "----HKAgroBoundary" + System.currentTimeMillis()
-    val connection = (URL("https://premo625-agrivisor-api.hf.space/predict/unified").openConnection() as HttpURLConnection).apply {
+    val connection = (URL("https://premo625-agrivisor-api.hf.space/predict/$endpoint").openConnection() as HttpURLConnection).apply {
         requestMethod = "POST"
         connectTimeout = 20000
         readTimeout = 90000
@@ -347,13 +373,13 @@ private suspend fun classifyCropPhoto(photoBytes: ByteArray): String = withConte
         if (status !in 200..299) "AI सर्वर ने जवाब नहीं दिया (HTTP $status)। थोड़ी देर बाद कोशिश करें।"
         else {
             val json = try { JSONObject(body) } catch (_: Exception) { JSONObject().put("response", body) }
-            formatCropAiResult(json, body)
+            formatCropAiResult(json, body, cropKey)
         }
     } finally { connection.disconnect() }
 }
 
 
-private fun formatCropAiResult(json: JSONObject, rawBody: String): String {
+private fun formatCropAiResult(json: JSONObject, rawBody: String, expectedCrop: String): String {
     fun firstText(obj: JSONObject, keys: List<String>): String? {
         for (key in keys) {
             val value = obj.opt(key)
@@ -384,6 +410,17 @@ private fun formatCropAiResult(json: JSONObject, rawBody: String): String {
         ?: labelParts?.getOrNull(0)?.replace("_", " ")
     val disease = if (isHealthy) null else (labelParts?.getOrNull(1)?.replace("_", " ")
         ?: rawLabel?.replace("_", " "))
+
+    // Never show a disease result from a model class belonging to a different crop.
+    if (expectedCrop != "rice") {
+        val predictedCropKey = crop?.let { canonicalCropName(it) } ?: ""
+        if (predictedCropKey.isBlank()) {
+            return "फसल की पुष्टि नहीं हो सकी। मॉडल ने फसल का नाम साफ़ नहीं बताया, इसलिए बीमारी का परिणाम नहीं दिखाया गया। कृपया साफ फोटो लें और KVK/कृषि विशेषज्ञ से पुष्टि करें।"
+        }
+        if (predictedCropKey != expectedCrop) {
+            return "फसल मेल नहीं खाती। आपने '$expectedCrop' चुनी है, लेकिन AI ने '${crop}' बताया। इसलिए इस बीमारी के परिणाम को गलत होने से बचाने के लिए रोक दिया गया है। सही फसल चुनकर दोबारा फोटो जाँचें।"
+        }
+    }
 
     if (status.contains("reject") || status.contains("uncertain") || status.contains("not_crop") ||
         status.contains("not_ready") || status.contains("unavailable") || rawLabel.isNullOrBlank()) {
