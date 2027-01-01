@@ -322,7 +322,46 @@ private suspend fun classifyCropPhoto(photoBytes: ByteArray): String = withConte
         if (status !in 200..299) "AI सर्वर ने जवाब नहीं दिया (HTTP $status)। थोड़ी देर बाद कोशिश करें।"
         else {
             val json = try { JSONObject(body) } catch (_: Exception) { JSONObject().put("response", body) }
-            "AI का संभावित परिणाम:\\n" + json.toString(2) + "\\n\\nयह परिणाम विशेषज्ञ से जाँचने के बाद ही मानें।"
+            formatCropAiResult(json, body)
         }
     } finally { connection.disconnect() }
+}
+
+
+private fun formatCropAiResult(json: JSONObject, rawBody: String): String {
+    fun firstText(obj: JSONObject, keys: List<String>): String? {
+        for (key in keys) {
+            val value = obj.opt(key)
+            if (value != null && value != JSONObject.NULL && value !is JSONObject && value !is JSONArray) {
+                val text = value.toString().trim()
+                if (text.isNotEmpty() && text != "null") return text
+            }
+        }
+        return null
+    }
+    val nested = json.optJSONObject("result") ?: json.optJSONObject("data") ?: json.optJSONObject("prediction") ?: json
+    val status = (firstText(json, listOf("prediction_status", "status", "state"))
+        ?: firstText(nested, listOf("prediction_status", "status", "state")) ?: "").lowercase()
+    val crop = firstText(nested, listOf("crop", "crop_name", "plant"))
+        ?: firstText(json, listOf("crop", "crop_name", "plant"))
+    val disease = firstText(nested, listOf("disease", "predicted_disease", "class_name", "label", "prediction", "class"))
+        ?: firstText(json, listOf("disease", "predicted_disease", "class_name", "label", "prediction", "class"))
+    val confidenceRaw = firstText(nested, listOf("confidence_percent", "confidence", "score"))
+        ?: firstText(json, listOf("confidence_percent", "confidence", "score"))
+    val confidence = confidenceRaw?.toDoubleOrNull()?.let { if (it <= 1.0) it * 100.0 else it }
+    if (status.contains("reject") || status.contains("uncertain") || status.contains("not_crop") ||
+        status.contains("not_ready") || status.contains("unavailable") || disease.isNullOrBlank()) {
+        val reason = firstText(nested, listOf("message", "reason", "validation_message"))
+            ?: firstText(json, listOf("message", "reason", "validation_message"))
+            ?: "फोटो से बीमारी की भरोसेमंद पहचान नहीं हो सकी।"
+        return "पहचान की स्थिति: पुष्टि नहीं हुई\n$reason\n\nकृपया फसल और प्रभावित हिस्से की साफ, नज़दीक से ली गई फोटो दोबारा लें। अभी कोई दवाई न चुनें; कृषि विशेषज्ञ/KVK से पुष्टि करें।"
+    }
+    val out = StringBuilder()
+    out.append("संभावित बीमारी: ").append(disease).append("\n")
+    if (!crop.isNullOrBlank()) out.append("फसल: ").append(crop).append("\n")
+    if (confidence != null) out.append("मॉडल का confidence: ").append(String.format(java.util.Locale.US, "%.1f%%", confidence)).append("\n")
+    out.append("\nयह AI की शुरुआती पहचान है, पक्की पुष्टि नहीं।\n")
+    out.append("दवाई: इस परिणाम से अपने-आप कोई दवाई या खुराक तय नहीं की गई है। फसल और रोग के लिए भारत में वर्तमान में अनुमोदित/पंजीकृत उत्पाद का लेबल जाँचकर ही चयन करें।\n")
+    out.append("अगला कदम: पूरी फसल और प्रभावित पत्ती/तना/फल की अलग-अलग साफ फोटो लेकर कृषि विशेषज्ञ या KVK से पुष्टि करें।")
+    return out.toString()
 }
