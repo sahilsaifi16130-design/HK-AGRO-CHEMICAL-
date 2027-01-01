@@ -9,6 +9,14 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
 import android.graphics.BitmapFactory
+import android.graphics.Bitmap
+import androidx.compose.ui.graphics.asAndroidBitmap
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import org.json.JSONObject
+import java.io.ByteArrayOutputStream
+import java.io.DataOutputStream
 import coil.compose.AsyncImage
 import androidx.compose.foundation.Image
 import androidx.compose.ui.graphics.asImageBitmap
@@ -122,11 +130,16 @@ fun AgroApp() {
     var loadingWeather by remember { mutableStateOf(false) }
     var cropPhoto by remember { mutableStateOf<Uri?>(null) }
     var cropCameraPhoto by remember { mutableStateOf<ImageBitmap?>(null) }
+    var aiConsent by remember { mutableStateOf(false) }
+    var aiLoading by remember { mutableStateOf(false) }
+    var aiResult by remember { mutableStateOf("फोटो चुनकर सहमति दें, फिर AI जाँच चलाएँ।") }
+    val scope = rememberCoroutineScope()
     var productPhoto by remember { mutableStateOf<Uri?>(null) }
     val cropPicker = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { cropPhoto = it; cropCameraPhoto = null }
     val cropCamera = rememberLauncherForActivityResult(ActivityResultContracts.TakePicturePreview()) { bitmap -> cropCameraPhoto = bitmap?.asImageBitmap(); if (bitmap != null) cropPhoto = null }
     val productPicker = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { productPhoto = it }
     val cropPreview = remember(cropPhoto) { cropPhoto?.let { uri -> try { context.contentResolver.openInputStream(uri)?.use { BitmapFactory.decodeStream(it)?.asImageBitmap() } } catch (_: Exception) { null } } }
+    val cropImageBytes = remember(cropPhoto, cropCameraPhoto) { try { val bmp = cropCameraPhoto?.asAndroidBitmap() ?: cropPhoto?.let { uri -> context.contentResolver.openInputStream(uri)?.use { BitmapFactory.decodeStream(it) } }; bmp?.let { image -> ByteArrayOutputStream().use { out -> image.compress(Bitmap.CompressFormat.JPEG, 85, out); out.toByteArray() } } } catch (_: Exception) { null } }
     val productPreview = remember(productPhoto) { productPhoto?.let { uri -> try { context.contentResolver.openInputStream(uri)?.use { BitmapFactory.decodeStream(it)?.asImageBitmap() } } catch (_: Exception) { null } } }
 
     MaterialTheme(colorScheme = lightColorScheme(primary = androidx.compose.ui.graphics.Color(0xFF287A3D))) {
@@ -206,6 +219,30 @@ fun AgroApp() {
                 item {
                     cropCameraPhoto?.let { preview -> ElevatedCard(Modifier.fillMaxWidth()) { Column(Modifier.padding(8.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) { Text("कैमरे से ली गई फोटो / Camera photo", fontWeight = FontWeight.Bold); Image(bitmap = preview, contentDescription = "Camera crop disease photo", modifier = Modifier.fillMaxWidth().height(210.dp)) } } }
                     if (cropCameraPhoto == null) cropPreview?.let { preview -> ElevatedCard(Modifier.fillMaxWidth()) { Image(bitmap = preview, contentDescription = "Crop disease photo", modifier = Modifier.fillMaxWidth().height(190.dp)) } }
+                    Text("AI से बीमारी की शुरुआती पहचान / AI disease screening", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Checkbox(checked = aiConsent, onCheckedChange = { aiConsent = it })
+                        Text("मैं सहमत हूँ: यह फसल की फोटो बाहरी मुफ्त AI सर्वर पर जाँच के लिए भेजी जाएगी।", style = MaterialTheme.typography.bodySmall)
+                    }
+                    Button(
+                        onClick = {
+                            val bytes = cropImageBytes
+                            if (bytes == null) { aiResult = "पहले कैमरे या गैलरी से साफ पत्ती की फोटो चुनें।" }
+                            else if (!aiConsent) { aiResult = "AI जाँच से पहले फोटो भेजने की सहमति जरूरी है।" }
+                            else {
+                                aiLoading = true
+                                aiResult = "AI जाँच चल रही है… सर्वर उपलब्ध न होने पर दोबारा कोशिश करें।"
+                                scope.launch {
+                                    aiResult = try { classifyCropPhoto(bytes) } catch (e: Exception) { "AI सेवा अभी उपलब्ध नहीं है: ${e.message ?: "कृपया बाद में कोशिश करें"}" }
+                                    aiLoading = false
+                                }
+                            }
+                        },
+                        enabled = !aiLoading && cropImageBytes != null && aiConsent,
+                        modifier = Modifier.fillMaxWidth()
+                    ) { Text(if (aiLoading) "जाँच जारी है…" else "🌿 AI से बीमारी जाँचें / Check with AI") }
+                    ElevatedCard(Modifier.fillMaxWidth()) { Text(aiResult, Modifier.padding(12.dp)) }
+                    Text("ध्यान दें: यह केवल संभावित पहचान है, पक्की बीमारी या दवा की सलाह नहीं। मॉडल सीमित फसलों/रोगों पर प्रशिक्षित है; कम भरोसे या गलत परिणाम की स्थिति में कृषि विशेषज्ञ/KVK से पुष्टि करें। दवा और मात्रा केवल स्वीकृत लेबल देखकर तय करें।", style = MaterialTheme.typography.bodySmall)
                     Text("फोटो अभी ऐप में दिखाई जाएगी। बीमारी की AI पहचान अगला अलग फीचर है; फोटो देखकर अभी अपने-आप दवा तय नहीं होती।", style = MaterialTheme.typography.bodySmall)
                 }
                 item { Text("दवाई / Product Photo", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold) }
@@ -257,4 +294,35 @@ private fun fetchWeather(city: String): String {
         val current = org.json.JSONObject(forecast).getJSONObject("current")
         "स्थान: ${place.optString("name")}\nतापमान: ${current.optDouble("temperature_2m")}°C\nनमी: ${current.optInt("relative_humidity_2m")}%\nबारिश: ${current.optDouble("precipitation")} mm\nहवा: ${current.optDouble("wind_speed_10m")} km/h\n(वर्तमान मौसम; इंटरनेट आवश्यक)"
     } catch (_: Exception) { "मौसम उपलब्ध नहीं। इंटरनेट कनेक्शन जाँचें और दोबारा प्रयास करें। / Weather unavailable." }
+}
+
+
+private suspend fun classifyCropPhoto(photoBytes: ByteArray): String = withContext(Dispatchers.IO) {
+    val boundary = "----HKAgroBoundary" + System.currentTimeMillis()
+    val connection = (URL("https://premo625-agrivisor-api.hf.space/predict/unified").openConnection() as HttpURLConnection).apply {
+        requestMethod = "POST"
+        connectTimeout = 20000
+        readTimeout = 90000
+        doOutput = true
+        setRequestProperty("Content-Type", "multipart/form-data; boundary=$boundary")
+        setRequestProperty("Accept", "application/json")
+    }
+    try {
+        DataOutputStream(connection.outputStream).use { out ->
+            out.writeBytes("--$boundary\r\n")
+            out.writeBytes("Content-Disposition: form-data; name=\"file\"; filename=\"crop.jpg\"\r\n")
+            out.writeBytes("Content-Type: image/jpeg\r\n\r\n")
+            out.write(photoBytes)
+            out.writeBytes("\r\n--$boundary--\r\n")
+            out.flush()
+        }
+        val status = connection.responseCode
+        val stream = if (status in 200..299) connection.inputStream else connection.errorStream
+        val body = stream?.bufferedReader()?.use { it.readText() } ?: "खाली जवाब"
+        if (status !in 200..299) "AI सर्वर ने जवाब नहीं दिया (HTTP $status)। थोड़ी देर बाद कोशिश करें।"
+        else {
+            val json = try { JSONObject(body) } catch (_: Exception) { JSONObject().put("response", body) }
+            "AI का संभावित परिणाम:\\n" + json.toString(2) + "\\n\\nयह परिणाम विशेषज्ञ से जाँचने के बाद ही मानें।"
+        }
+    } finally { connection.disconnect() }
 }
