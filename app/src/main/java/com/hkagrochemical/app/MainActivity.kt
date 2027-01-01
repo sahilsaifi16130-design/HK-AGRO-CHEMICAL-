@@ -121,8 +121,10 @@ fun AgroApp() {
     var weather by remember { mutableStateOf("शहर लिखकर मौसम देखें। / Enter a city to check weather.") }
     var loadingWeather by remember { mutableStateOf(false) }
     var cropPhoto by remember { mutableStateOf<Uri?>(null) }
+    var cropCameraPhoto by remember { mutableStateOf<ImageBitmap?>(null) }
     var productPhoto by remember { mutableStateOf<Uri?>(null) }
-    val cropPicker = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { cropPhoto = it }
+    val cropPicker = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { cropPhoto = it; cropCameraPhoto = null }
+    val cropCamera = rememberLauncherForActivityResult(ActivityResultContracts.TakePicturePreview()) { bitmap -> cropCameraPhoto = bitmap?.asImageBitmap(); if (bitmap != null) cropPhoto = null }
     val productPicker = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { productPhoto = it }
     val cropPreview = remember(cropPhoto) { cropPhoto?.let { uri -> try { context.contentResolver.openInputStream(uri)?.use { BitmapFactory.decodeStream(it)?.asImageBitmap() } } catch (_: Exception) { null } } }
     val productPreview = remember(productPhoto) { productPhoto?.let { uri -> try { context.contentResolver.openInputStream(uri)?.use { BitmapFactory.decodeStream(it)?.asImageBitmap() } } catch (_: Exception) { null } } }
@@ -196,9 +198,16 @@ fun AgroApp() {
                 item { OutlinedTextField(crop, { crop = it }, label = { Text("फसल का नाम / Crop") }, modifier = Modifier.fillMaxWidth()) }
                 item { OutlinedTextField(symptoms, { symptoms = it }, label = { Text("बीमारी या लक्षण / Symptoms") }, modifier = Modifier.fillMaxWidth(), minLines = 3) }
                 item {
-                    OutlinedButton(onClick = { cropPicker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) }, modifier = Modifier.fillMaxWidth()) { Text(if (cropPhoto == null) "बीमारी की फोटो चुनें / Add disease photo" else "बीमारी की फोटो चुनी गई / Disease photo selected") }
+                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Button(onClick = { cropCamera.launch(null) }, modifier = Modifier.fillMaxWidth()) { Text("📷 कैमरा खोलें और फसल की फोटो लें / Take crop photo") }
+                        OutlinedButton(onClick = { cropPicker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) }, modifier = Modifier.fillMaxWidth()) { Text(if (cropPhoto == null) "गैलरी से फोटो चुनें / Choose from gallery" else "गैलरी फोटो चुनी गई / Gallery photo selected") }
+                    }
                 }
-                item { cropPreview?.let { preview -> ElevatedCard(Modifier.fillMaxWidth()) { Image(bitmap = preview, contentDescription = "Crop disease photo", modifier = Modifier.fillMaxWidth().height(190.dp)) } } }
+                item {
+                    cropCameraPhoto?.let { preview -> ElevatedCard(Modifier.fillMaxWidth()) { Column(Modifier.padding(8.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) { Text("कैमरे से ली गई फोटो / Camera photo", fontWeight = FontWeight.Bold); Image(bitmap = preview, contentDescription = "Camera crop disease photo", modifier = Modifier.fillMaxWidth().height(210.dp)) } } }
+                    if (cropCameraPhoto == null) cropPreview?.let { preview -> ElevatedCard(Modifier.fillMaxWidth()) { Image(bitmap = preview, contentDescription = "Crop disease photo", modifier = Modifier.fillMaxWidth().height(190.dp)) } }
+                    Text("फोटो अभी ऐप में दिखाई जाएगी। बीमारी की AI पहचान अगला अलग फीचर है; फोटो देखकर अभी अपने-आप दवा तय नहीं होती।", style = MaterialTheme.typography.bodySmall)
+                }
                 item { Text("दवाई / Product Photo", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold) }
                 item { OutlinedTextField(product, { product = it }, label = { Text("दवाई / उत्पाद का नाम") }, modifier = Modifier.fillMaxWidth()) }
                 item {
