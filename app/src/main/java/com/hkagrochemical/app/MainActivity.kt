@@ -339,28 +339,48 @@ private fun formatCropAiResult(json: JSONObject, rawBody: String): String {
         }
         return null
     }
-    val nested = json.optJSONObject("result") ?: json.optJSONObject("data") ?: json.optJSONObject("prediction") ?: json
+
+    // AgroVisor returns { prediction: { class_name, confidence, is_healthy } }.
+    val nested = json.optJSONObject("prediction")
+        ?: json.optJSONObject("result")
+        ?: json.optJSONObject("data")
+        ?: json
     val status = (firstText(json, listOf("prediction_status", "status", "state"))
         ?: firstText(nested, listOf("prediction_status", "status", "state")) ?: "").lowercase()
-    val crop = firstText(nested, listOf("crop", "crop_name", "plant"))
-        ?: firstText(json, listOf("crop", "crop_name", "plant"))
-    val disease = firstText(nested, listOf("disease", "predicted_disease", "class_name", "label", "prediction", "class"))
-        ?: firstText(json, listOf("disease", "predicted_disease", "class_name", "label", "prediction", "class"))
+    val rawLabel = firstText(nested, listOf("class_name", "disease", "predicted_disease", "label", "prediction", "class"))
+        ?: firstText(json, listOf("class_name", "disease", "predicted_disease", "label", "prediction", "class"))
     val confidenceRaw = firstText(nested, listOf("confidence_percent", "confidence", "score"))
         ?: firstText(json, listOf("confidence_percent", "confidence", "score"))
     val confidence = confidenceRaw?.toDoubleOrNull()?.let { if (it <= 1.0) it * 100.0 else it }
+    val healthyValue = nested.opt("is_healthy")
+    val isHealthy = healthyValue == true || rawLabel?.contains("healthy", ignoreCase = true) == true
+    val labelParts = rawLabel?.split("___", limit = 2)
+    val crop = firstText(nested, listOf("crop", "crop_name", "plant"))
+        ?: labelParts?.getOrNull(0)?.replace("_", " ")
+    val disease = if (isHealthy) null else (labelParts?.getOrNull(1)?.replace("_", " ")
+        ?: rawLabel?.replace("_", " "))
+
     if (status.contains("reject") || status.contains("uncertain") || status.contains("not_crop") ||
-        status.contains("not_ready") || status.contains("unavailable") || disease.isNullOrBlank()) {
+        status.contains("not_ready") || status.contains("unavailable") || rawLabel.isNullOrBlank()) {
         val reason = firstText(nested, listOf("message", "reason", "validation_message"))
             ?: firstText(json, listOf("message", "reason", "validation_message"))
             ?: "फोटो से बीमारी की भरोसेमंद पहचान नहीं हो सकी।"
-        return "पहचान की स्थिति: पुष्टि नहीं हुई\n$reason\n\nकृपया फसल और प्रभावित हिस्से की साफ, नज़दीक से ली गई फोटो दोबारा लें। अभी कोई दवाई न चुनें; कृषि विशेषज्ञ/KVK से पुष्टि करें।"
+        return "पहचान की स्थिति: पुष्टि नहीं हुई\n$reason\n\nकृपया प्रभावित पत्ती/तने/फल की साफ, नज़दीक से फोटो लें। अभी कोई दवाई न चुनें; कृषि विशेषज्ञ/KVK से पुष्टि करें।"
     }
+
+    if (confidence != null && confidence < 60.0) {
+        return "कम भरोसे वाला परिणाम\nसंभावित पहचान: ${rawLabel.replace("_", " ")}\nमॉडल confidence: ${String.format(java.util.Locale.US, "%.1f%%", confidence)}\n\nइस स्तर पर बीमारी की पहचान स्वीकार न करें और कोई दवाई न चुनें। बेहतर रोशनी में प्रभावित हिस्से की नज़दीकी फोटो लेकर दोबारा जाँचें तथा KVK/कृषि विशेषज्ञ से पुष्टि करें।"
+    }
+
     val out = StringBuilder()
-    out.append("संभावित बीमारी: ").append(disease).append("\n")
+    if (isHealthy) {
+        out.append("मॉडल के अनुसार पत्ती स्वस्थ जैसी दिखती है।\n")
+    } else {
+        out.append("संभावित बीमारी: ").append(disease ?: rawLabel).append("\n")
+    }
     if (!crop.isNullOrBlank()) out.append("फसल: ").append(crop).append("\n")
-    if (confidence != null) out.append("मॉडल का confidence: ").append(String.format(java.util.Locale.US, "%.1f%%", confidence)).append("\n")
-    out.append("\nयह AI की शुरुआती पहचान है, पक्की पुष्टि नहीं।\n")
+    if (confidence != null) out.append("मॉडल confidence: ").append(String.format(java.util.Locale.US, "%.1f%%", confidence)).append("\n")
+    out.append("\nयह AI की शुरुआती स्क्रीनिंग है, पक्की पुष्टि नहीं। मॉडल का confidence वास्तविक सटीकता की गारंटी नहीं है।\n")
     out.append("दवाई: इस परिणाम से अपने-आप कोई दवाई या खुराक तय नहीं की गई है। फसल और रोग के लिए भारत में वर्तमान में अनुमोदित/पंजीकृत उत्पाद का लेबल जाँचकर ही चयन करें।\n")
     out.append("अगला कदम: पूरी फसल और प्रभावित पत्ती/तना/फल की अलग-अलग साफ फोटो लेकर कृषि विशेषज्ञ या KVK से पुष्टि करें।")
     return out.toString()
