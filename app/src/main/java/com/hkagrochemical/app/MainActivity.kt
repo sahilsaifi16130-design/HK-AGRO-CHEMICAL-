@@ -35,6 +35,20 @@ class MainActivity : ComponentActivity() {
 fun AgroApp() {
     val context = LocalContext.current
     val categories = listOf("कीटनाशक / Insecticides", "फफूंदनाशक / Fungicides", "खरपतवारनाशक / Herbicides", "पोषक तत्व / Nutrients", "बीज एवं अन्य / Seeds & Others")
+    data class AgroProduct(val company: String, val name: String, val type: String, val note: String, val url: String)
+    val products = listOf(
+        AgroProduct("UPL", "Ulala", "कीटनाशक / Insecticide", "कंपनी के अनुसार: रस चूसने वाले कीटों के लिए। फसल और कीट के अनुसार लेबल जाँचें।", "https://www.upl-ltd.com/in"),
+        AgroProduct("UPL", "Saaf", "फफूंदनाशक / Fungicide", "कंपनी के अनुसार: फफूंदजनित रोगों के लिए उत्पाद।", "https://www.upl-ltd.com/in"),
+        AgroProduct("UPL", "Sweep Power", "खरपतवारनाशक / Herbicide", "खरपतवार नियंत्रण उत्पाद; फसल-विशिष्ट लेबल देखें।", "https://www.upl-ltd.com/in/crop-protection"),
+        AgroProduct("UPL", "Electron", "बीज उपचार / Seed Treatment", "कंपनी के अनुसार बीज उपचार श्रेणी का उत्पाद।", "https://www.upl-ltd.com/in"),
+        AgroProduct("UPL", "Macarena", "बायोसॉल्यूशन / Biosolution", "कंपनी के अनुसार बायोस्टिमुलेंट श्रेणी।", "https://www.upl-ltd.com/in"),
+        AgroProduct("UPL", "Zeba", "जल संरक्षण / Water Conservation", "मिट्टी में नमी संरक्षण श्रेणी का उत्पाद।", "https://www.upl-ltd.com/in"),
+        AgroProduct("Bayer", "Decis 2.8", "कीटनाशक / Insecticide", "आधिकारिक Bayer उत्पाद सूची में उपलब्ध; फसल व कीट के लिए लेबल देखें।", "https://www.bayercropscience.in/en/all-products"),
+        AgroProduct("Bayer", "Folicur", "फफूंदनाशक / Fungicide", "आधिकारिक Bayer उत्पाद सूची में उपलब्ध; फसल व रोग के लिए लेबल देखें।", "https://www.bayercropscience.in/en/all-products"),
+        AgroProduct("Bayer", "Nativo", "फफूंदनाशक / Fungicide", "आधिकारिक Bayer उत्पाद सूची में उपलब्ध; फसल व रोग के लिए लेबल देखें।", "https://www.bayercropscience.in/en/all-products"),
+        AgroProduct("Bayer", "Confidor", "कीटनाशक / Insecticide", "आधिकारिक Bayer उत्पाद सूची में उपलब्ध; फसल व कीट के लिए लेबल देखें।", "https://www.bayercropscience.in/en/all-products"),
+        AgroProduct("Bayer", "Roundup Speed", "खरपतवारनाशक / Herbicide", "आधिकारिक Bayer उत्पाद सूची में उपलब्ध; उपयोग से पहले फसल/स्थान की अनुमति जाँचें।", "https://www.bayercropscience.in/en/all-products")
+    )
     var name by remember { mutableStateOf("") }
     var mobile by remember { mutableStateOf("") }
     var city by remember { mutableStateOf("") }
@@ -70,6 +84,17 @@ fun AgroApp() {
                 item { ElevatedCard(Modifier.fillMaxWidth()) { Text(weather, Modifier.padding(16.dp)) } }
                 item { Text("उत्पाद श्रेणियाँ | Product Categories", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold) }
                 items(categories) { c -> ElevatedCard(Modifier.fillMaxWidth()) { Text(c, Modifier.padding(16.dp), fontWeight = FontWeight.SemiBold) } }
+                item { Text("कंपनी उत्पाद कैटलॉग | Company Products", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold) }
+                items(products) { p ->
+                    ElevatedCard(Modifier.fillMaxWidth()) {
+                        Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                            Text(p.name, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                            Text("\${p.company} • \${p.type}", style = MaterialTheme.typography.labelMedium)
+                            Text(p.note, style = MaterialTheme.typography.bodySmall)
+                            OutlinedButton(onClick = { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(p.url))) }) { Text("कंपनी की आधिकारिक जानकारी / Official details") }
+                        }
+                    }
+                }
                 item { Text("फसल की बीमारी / Crop Problem", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold) }
                 item { OutlinedTextField(crop, { crop = it }, label = { Text("फसल का नाम / Crop") }, modifier = Modifier.fillMaxWidth()) }
                 item { OutlinedTextField(symptoms, { symptoms = it }, label = { Text("बीमारी या लक्षण / Symptoms") }, modifier = Modifier.fillMaxWidth(), minLines = 3) }
@@ -107,7 +132,7 @@ fun AgroApp() {
                         } catch (_: Exception) { }
                     }, modifier = Modifier.fillMaxWidth()) { Text("जानकारी और फोटो WhatsApp पर भेजें / Send") }
                 }
-                item { Text("नोट: असली दवाइयों के नाम, पैक फोटो, कीमत और स्टॉक दुकान के सत्यापित कैटलॉग से जोड़ने होंगे। ग्राहक की जानकारी अभी WhatsApp के जरिए भेजी जाती है; यह क्लाउड एडमिन डेटाबेस नहीं है।", style = MaterialTheme.typography.bodySmall) }
+                item { Text("नोट: इस सूची के उत्पाद नाम कंपनियों की आधिकारिक वेबसाइटों से लिए गए हैं। पैक फोटो, कीमत और स्टॉक अभी दुकान के सत्यापित कैटलॉग से जोड़ने होंगे। ग्राहक की जानकारी अभी WhatsApp के जरिए भेजी जाती है; यह क्लाउड एडमिन डेटाबेस नहीं है।", style = MaterialTheme.typography.bodySmall) }
             }
         }
     }
