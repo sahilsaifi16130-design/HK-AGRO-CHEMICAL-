@@ -100,7 +100,9 @@ fun AgroApp() {
     )
     val productPhotos = mapOf(
         "Ulala" to "https://in.upl-ltd.com/product_images/ULALA.png",
+        "Saaf" to "https://www.shetakariraja.com/web/image/product.template/411/image_1920?unique=cd7ad49",
         "Confidor" to "https://www.cropscience.bayer.in/wp-content/uploads/2024/04/confidor-slide-2.png",
+        "Folicur" to "https://www.shetakariraja.com/web/image/product.template/552/image_1920?unique=ca4e1f6",
         "Nativo" to "https://d21wnpygiixlkt.cloudfront.net/assets/Crop%20Protection%20Content/CP%20products/Fungicides%20final%20packshots/Nativo-new%20packshot.jpg",
         "Vesnit Complete" to "https://crop-protection.basf.in/sites/basf.in/files/inline-images/Vesnit%20Complete%201.2%20L.png",
         "Acrobat Complete" to "https://dujjhct8zer0r.cloudfront.net/media/prod_image/16630752271766492492.webp"
