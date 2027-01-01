@@ -332,6 +332,7 @@ fun AgroApp() {
                 }
                 item { ElevatedCard(Modifier.fillMaxWidth()) { Text(weather, Modifier.padding(16.dp)) } }
                 }
+                if (selectedTab == "होम") {
                 item {
                     Text("🌱 स्मार्ट फसल देखभाल योजना | Smart Crop Care Plan", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
                     ElevatedCard(Modifier.fillMaxWidth()) {
@@ -345,6 +346,7 @@ fun AgroApp() {
                             Text(cropCarePlan, style = MaterialTheme.typography.bodyMedium)
                         }
                     }
+                }
                 }
                 if (selectedTab == "स्कैन") {
                 item { Text("फसल की बीमारी / Crop Problem", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold) }
