@@ -37,7 +37,14 @@ fun AgroApp() {
     val context = LocalContext.current
     val categories = listOf("कीटनाशक / Insecticides", "फफूंदनाशक / Fungicides", "खरपतवारनाशक / Herbicides", "पोषक तत्व / Nutrients", "बीज एवं अन्य / Seeds & Others")
     data class AgroProduct(val company: String, val name: String, val type: String, val note: String, val url: String)
-    val productPhotos = mapOf(\n        "Ulala" to "https://in.upl-ltd.com/product_images/ULALA.png",\n        "Confidor" to "https://www.cropscience.bayer.in/wp-content/uploads/2024/04/confidor-slide-2.png",\n        "Nativo" to "https://d21wnpygiixlkt.cloudfront.net/assets/Crop%20Protection%20Content/CP%20products/Fungicides%20final%20packshots/Nativo-new%20packshot.jpg",\n        "Vesnit Complete" to "https://crop-protection.basf.in/sites/basf.in/files/inline-images/Vesnit%20Complete%201.2%20L.png",\n        "Acrobat Complete" to "https://dujjhct8zer0r.cloudfront.net/media/prod_image/16630752271766492492.webp"\n    )\n    val products = listOf(
+    val productPhotos = mapOf(
+        "Ulala" to "https://in.upl-ltd.com/product_images/ULALA.png",
+        "Confidor" to "https://www.cropscience.bayer.in/wp-content/uploads/2024/04/confidor-slide-2.png",
+        "Nativo" to "https://d21wnpygiixlkt.cloudfront.net/assets/Crop%20Protection%20Content/CP%20products/Fungicides%20final%20packshots/Nativo-new%20packshot.jpg",
+        "Vesnit Complete" to "https://crop-protection.basf.in/sites/basf.in/files/inline-images/Vesnit%20Complete%201.2%20L.png",
+        "Acrobat Complete" to "https://dujjhct8zer0r.cloudfront.net/media/prod_image/16630752271766492492.webp"
+    )
+    val products = listOf(
         AgroProduct("UPL", "Ulala", "कीटनाशक / Insecticide", "कंपनी के अनुसार: रस चूसने वाले कीटों के लिए। फसल और कीट के अनुसार लेबल जाँचें।", "https://www.upl-ltd.com/in"),
         AgroProduct("UPL", "Saaf", "फफूंदनाशक / Fungicide", "कंपनी के अनुसार: फफूंदजनित रोगों के लिए उत्पाद।", "https://www.upl-ltd.com/in"),
         AgroProduct("UPL", "Sweep Power", "खरपतवारनाशक / Herbicide", "खरपतवार नियंत्रण उत्पाद; फसल-विशिष्ट लेबल देखें।", "https://www.upl-ltd.com/in/crop-protection"),
@@ -48,7 +55,10 @@ fun AgroApp() {
         AgroProduct("Bayer", "Folicur", "फफूंदनाशक / Fungicide", "आधिकारिक Bayer उत्पाद सूची में उपलब्ध; फसल व रोग के लिए लेबल देखें।", "https://www.bayercropscience.in/en/all-products"),
         AgroProduct("Bayer", "Nativo", "फफूंदनाशक / Fungicide", "आधिकारिक Bayer उत्पाद सूची में उपलब्ध; फसल व रोग के लिए लेबल देखें।", "https://www.bayercropscience.in/en/all-products"),
         AgroProduct("Bayer", "Confidor", "कीटनाशक / Insecticide", "आधिकारिक Bayer उत्पाद सूची में उपलब्ध; फसल व कीट के लिए लेबल देखें।", "https://www.bayercropscience.in/en/all-products"),
-        AgroProduct("Bayer", "Roundup Speed", "खरपतवारनाशक / Herbicide", "आधिकारिक Bayer उत्पाद सूची में उपलब्ध; उपयोग से पहले फसल/स्थान की अनुमति जाँचें।", "https://www.bayercropscience.in/en/all-products")
+        AgroProduct("Bayer", "Roundup Speed", "खरपतवारनाशक / Herbicide", "आधिकारिक Bayer उत्पाद सूची में उपलब्ध; उपयोग से पहले फसल/स्थान की अनुमति जाँचें।", "https://www.bayercropscience.in/en/all-products"),
+        AgroProduct("BASF", "Vesnit Complete", "खरपतवारनाशक / Herbicide", "BASF के आधिकारिक भारतीय कैटलॉग में सूचीबद्ध। लेबल और फसल की अनुमति जाँचें।", "https://crop-protection.basf.in/hi/Herbicide/Vesnit"),
+        AgroProduct("BASF", "Acrobat Complete", "फफूंदनाशक / Fungicide", "BASF फसल सुरक्षा उत्पाद; आधिकारिक जानकारी और लेबल देखें।", "https://crop-protection.basf.in/en/product-information"),
+        AgroProduct("BASF", "Exponus", "कीटनाशक / Insecticide", "BASF के आधिकारिक भारतीय पोर्टल पर उत्पाद जानकारी उपलब्ध।", "https://crop-protection.basf.in/en")
     )
     var name by remember { mutableStateOf("") }
     var mobile by remember { mutableStateOf("") }
@@ -89,6 +99,9 @@ fun AgroApp() {
                 items(products) { p ->
                     ElevatedCard(Modifier.fillMaxWidth()) {
                         Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                            productPhotos[p.name]?.let { photo ->
+                                AsyncImage(model = photo, contentDescription = "${p.name} असली पैक फोटो", modifier = Modifier.fillMaxWidth().height(170.dp))
+                            }
                             Text(p.name, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
                             Text("\${p.company} • \${p.type}", style = MaterialTheme.typography.labelMedium)
                             Text(p.note, style = MaterialTheme.typography.bodySmall)
