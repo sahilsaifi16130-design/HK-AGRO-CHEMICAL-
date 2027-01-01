@@ -103,7 +103,7 @@ fun AgroApp() {
                                 AsyncImage(model = photo, contentDescription = "${p.name} असली पैक फोटो", modifier = Modifier.fillMaxWidth().height(170.dp))
                             }
                             Text(p.name, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
-                            Text("\${p.company} • \${p.type}", style = MaterialTheme.typography.labelMedium)
+                            Text("${p.company} • ${p.type}", style = MaterialTheme.typography.labelMedium)
                             Text(p.note, style = MaterialTheme.typography.bodySmall)
                             OutlinedButton(onClick = { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(p.url))) }) { Text("कंपनी की आधिकारिक जानकारी / Official details") }
                         }
