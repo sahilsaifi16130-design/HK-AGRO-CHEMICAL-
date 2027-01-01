@@ -26,9 +26,19 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: "8.9"
+      - name: Align Java compiler with Kotlin JVM target
+        run: |
+          cat > "$RUNNER_TEMP/jvm-target.gradle" <<'EOF'
+          allprojects {
+            tasks.withType(org.gradle.api.tasks.compile.JavaCompile).configureEach {
+              sourceCompatibility = '17'
+              targetCompatibility = '17'
+            }
+          }
+          EOF
       - name: Build debug APK
         working-directory: ${{ env.PROJECT_DIR }}
-        run: gradle --no-daemon assembleDebug
+        run: gradle --no-daemon -I "$RUNNER_TEMP/jvm-target.gradle" assembleDebug
       - uses: actions/upload-artifact@v4
         with:
           name: HK-Agro-Chemical-debug-apk
