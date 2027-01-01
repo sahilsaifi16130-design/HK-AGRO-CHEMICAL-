@@ -20,6 +20,8 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import org.json.JSONArray
@@ -126,9 +128,37 @@ fun AgroApp() {
     val productPreview = remember(productPhoto) { productPhoto?.let { uri -> try { context.contentResolver.openInputStream(uri)?.use { BitmapFactory.decodeStream(it)?.asImageBitmap() } } catch (_: Exception) { null } } }
 
     MaterialTheme(colorScheme = lightColorScheme(primary = androidx.compose.ui.graphics.Color(0xFF287A3D))) {
-        Scaffold(topBar = { TopAppBar(title = { Text("🌿 H.K AGRO CHEMICAL", fontWeight = FontWeight.Bold) }) }) { pad ->
+        Scaffold(topBar = { TopAppBar(title = { Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) { Image(painter = painterResource(id = R.drawable.hk_agro_logo), contentDescription = "H.K Agro Chemical logo", modifier = Modifier.size(36.dp)); Text("H.K AGRO CHEMICAL", fontWeight = FontWeight.Bold) } }) }) { pad ->
             LazyColumn(Modifier.fillMaxSize().padding(pad).padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 item { Text("किसानों के लिए कृषि सहायता | Farmer Support", style = MaterialTheme.typography.titleMedium) }
+                item {
+                    ElevatedCard(Modifier.fillMaxWidth()) {
+                        Row(Modifier.fillMaxWidth().padding(16.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+                            Image(painter = painterResource(id = R.drawable.hk_agro_logo), contentDescription = "H.K Agro Chemical logo", modifier = Modifier.size(76.dp))
+                            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                                Text("H.K AGRO CHEMICAL", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
+                                Text("किसानों के लिए कृषि सहायता", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
+                                Text("Farmer Support • Products • Crop Diseases", style = MaterialTheme.typography.bodySmall)
+                            }
+                        }
+                    }
+                }
+                item { Text("उत्पाद श्रेणियाँ | Product Categories", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold) }
+                items(categories) { c -> ElevatedCard(Modifier.fillMaxWidth()) { Text(c, Modifier.padding(16.dp), fontWeight = FontWeight.SemiBold) } }
+                item { Text("कंपनी उत्पाद कैटलॉग | Company Products", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold) }
+                items(products) { p ->
+                    ElevatedCard(Modifier.fillMaxWidth()) {
+                        Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                            productPhotos[p.name]?.let { photo ->
+                                AsyncImage(model = photo, contentDescription = "${p.name} असली पैक फोटो", modifier = Modifier.fillMaxWidth().height(170.dp))
+                            }
+                            Text(p.name, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                            Text("${p.company} • ${p.type}", style = MaterialTheme.typography.labelMedium)
+                            Text(p.note, style = MaterialTheme.typography.bodySmall)
+                            OutlinedButton(onClick = { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(p.url))) }) { Text("कंपनी की आधिकारिक जानकारी / Official details") }
+                        }
+                    }
+                }
                 item { Text("सभी प्रमुख फसलों के रोग | Crop Disease Library", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold) }
                 item { OutlinedTextField(diseaseSearch, { diseaseSearch = it }, label = { Text("फसल या बीमारी खोजें / Search crop or disease") }, modifier = Modifier.fillMaxWidth()) }
                 items(diseaseLibrary.filter { diseaseSearch.isBlank() || it.crop.contains(diseaseSearch, true) || it.disease.contains(diseaseSearch, true) || it.signs.contains(diseaseSearch, true) }) { d ->
@@ -162,22 +192,6 @@ fun AgroApp() {
                     }, modifier = Modifier.fillMaxWidth()) { Text(if (loadingWeather) "मौसम देखा जा रहा है..." else "मौसम देखें / Get Weather") }
                 }
                 item { ElevatedCard(Modifier.fillMaxWidth()) { Text(weather, Modifier.padding(16.dp)) } }
-                item { Text("उत्पाद श्रेणियाँ | Product Categories", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold) }
-                items(categories) { c -> ElevatedCard(Modifier.fillMaxWidth()) { Text(c, Modifier.padding(16.dp), fontWeight = FontWeight.SemiBold) } }
-                item { Text("कंपनी उत्पाद कैटलॉग | Company Products", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold) }
-                items(products) { p ->
-                    ElevatedCard(Modifier.fillMaxWidth()) {
-                        Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                            productPhotos[p.name]?.let { photo ->
-                                AsyncImage(model = photo, contentDescription = "${p.name} असली पैक फोटो", modifier = Modifier.fillMaxWidth().height(170.dp))
-                            }
-                            Text(p.name, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
-                            Text("${p.company} • ${p.type}", style = MaterialTheme.typography.labelMedium)
-                            Text(p.note, style = MaterialTheme.typography.bodySmall)
-                            OutlinedButton(onClick = { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(p.url))) }) { Text("कंपनी की आधिकारिक जानकारी / Official details") }
-                        }
-                    }
-                }
                 item { Text("फसल की बीमारी / Crop Problem", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold) }
                 item { OutlinedTextField(crop, { crop = it }, label = { Text("फसल का नाम / Crop") }, modifier = Modifier.fillMaxWidth()) }
                 item { OutlinedTextField(symptoms, { symptoms = it }, label = { Text("बीमारी या लक्षण / Symptoms") }, modifier = Modifier.fillMaxWidth(), minLines = 3) }
