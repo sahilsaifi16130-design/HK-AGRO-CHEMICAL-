@@ -37,6 +37,53 @@ fun AgroApp() {
     val context = LocalContext.current
     val categories = listOf("कीटनाशक / Insecticides", "फफूंदनाशक / Fungicides", "खरपतवारनाशक / Herbicides", "पोषक तत्व / Nutrients", "बीज एवं अन्य / Seeds & Others")
     data class AgroProduct(val company: String, val name: String, val type: String, val note: String, val url: String)
+    data class CropDisease(val crop: String, val disease: String, val signs: String)
+    val diseaseLibrary = listOf(
+        CropDisease("गेहूँ / Wheat", "पीला रतुआ / Yellow rust", "पत्तियों पर पीली धारियाँ और पीले धूल जैसे फफूंद कण।"),
+        CropDisease("गेहूँ / Wheat", "भूरा रतुआ / Brown rust", "पत्तियों पर छोटे भूरे-नारंगी फफोले।"),
+        CropDisease("गेहूँ / Wheat", "काला रतुआ / Black rust", "तने और पत्तियों पर गहरे भूरे-काले फफोले।"),
+        CropDisease("गेहूँ / Wheat", "करनाल बंट / Karnal bunt", "दाने का कुछ भाग काला पड़ना और मछली जैसी गंध।"),
+        CropDisease("गेहूँ / Wheat", "ढीला कंडुआ / Loose smut", "बालियों में दानों की जगह काला चूर्ण दिखाई देना।"),
+        CropDisease("धान / Rice", "ब्लास्ट / Blast", "पत्तियों पर आंख या नाव जैसे धूसर केंद्र वाले धब्बे।"),
+        CropDisease("धान / Rice", "बैक्टीरियल लीफ ब्लाइट", "पत्ती के किनारों से पीलापन और सूखना; पानी जैसी धारियाँ।"),
+        CropDisease("धान / Rice", "शीथ ब्लाइट / Sheath blight", "पत्ती के खोल पर अनियमित हरे-भूरे धब्बे।"),
+        CropDisease("धान / Rice", "भूरा धब्बा / Brown spot", "पत्तियों पर गोल या अंडाकार भूरे धब्बे।"),
+        CropDisease("धान / Rice", "फॉल्स स्मट / False smut", "कुछ दानों पर पीले-हरे बाद में नारंगी-काले गोले।"),
+        CropDisease("सरसों / Mustard", "अल्टरनेरिया झुलसा", "पत्तियों और फलियों पर गोल गहरे concentric धब्बे।"),
+        CropDisease("सरसों / Mustard", "सफेद रतुआ / White rust", "पत्तियों की निचली सतह पर सफेद उभरे फफोले।"),
+        CropDisease("सरसों / Mustard", "डाउनी मिल्ड्यू", "पत्तियों पर पीले धब्बे और नीचे सफेद-धूसर वृद्धि।"),
+        CropDisease("सरसों / Mustard", "तना गलन / Sclerotinia stem rot", "तने पर पानी जैसे धब्बे, सफेद रूई जैसी वृद्धि।"),
+        CropDisease("कपास / Cotton", "बैक्टीरियल ब्लाइट / कोणीय पत्ती धब्बा", "पत्तियों पर नसों से घिरे कोणीय धब्बे।"),
+        CropDisease("कपास / Cotton", "फ्यूजेरियम उकठा", "पत्तियाँ पीली पड़ना, पौधा मुरझाना और संवहनी ऊतक भूरा होना।"),
+        CropDisease("कपास / Cotton", "अल्टरनेरिया पत्ती धब्बा", "पत्तियों पर गोल भूरे धब्बे और छल्लेदार निशान।"),
+        CropDisease("गन्ना / Sugarcane", "लाल सड़न / Red rot", "गन्ने को काटने पर अंदर लाल रंग और सफेद पट्टियाँ।"),
+        CropDisease("गन्ना / Sugarcane", "कंडुआ / Smut", "ऊपर से काले चाबुक जैसी संरचना निकलना।"),
+        CropDisease("गन्ना / Sugarcane", "विल्ट / Wilt", "पत्तियाँ पीली-सूखी, गन्ने के अंदर ऊतक का रंग बदलना।"),
+        CropDisease("मक्का / Maize", "टर्सिकम लीफ ब्लाइट", "लंबे नाव जैसे धूसर-भूरे पत्ती धब्बे।"),
+        CropDisease("मक्का / Maize", "डाउनी मिल्ड्यू", "पत्तियों पर पीली धारियाँ और नीचे सफेद फफूंद।"),
+        CropDisease("मक्का / Maize", "कॉमन रस्ट / Common rust", "पत्तियों पर छोटे लाल-भूरे उभरे फफोले।"),
+        CropDisease("चना / Chickpea", "उकठा / Fusarium wilt", "पौधे का अचानक मुरझाना; जड़/तने के अंदर भूरापन।"),
+        CropDisease("चना / Chickpea", "एस्कोकाइटा झुलसा", "तने, पत्तियों और फलियों पर गोल धब्बे जिनमें छोटे काले बिंदु।"),
+        CropDisease("चना / Chickpea", "ड्राई रूट रॉट", "पौधे सूखना, जड़ें भूरी और भुरभुरी होना।"),
+        CropDisease("मसूर / Lentil", "जंग / Rust", "पत्तियों और तनों पर नारंगी-भूरे फफोले।"),
+        CropDisease("मसूर / Lentil", "उकठा / Wilt", "पौधे पीले होकर मुरझाना और सूखना।"),
+        CropDisease("आलू / Potato", "अगेती झुलसा / Early blight", "निचली पत्तियों पर छल्लेदार लक्ष्य जैसे भूरे धब्बे।"),
+        CropDisease("आलू / Potato", "पछेती झुलसा / Late blight", "पत्तियों पर तेजी से फैलते पानी जैसे भूरे धब्बे; नमी में नीचे सफेद फफूंद।"),
+        CropDisease("आलू / Potato", "काला स्कर्फ / Black scurf", "कंद की सतह पर मिट्टी जैसे काले कठोर धब्बे।"),
+        CropDisease("टमाटर / Tomato", "अगेती झुलसा / Early blight", "पुरानी पत्तियों पर concentric छल्लों वाले धब्बे।"),
+        CropDisease("टमाटर / Tomato", "पछेती झुलसा / Late blight", "पत्तियों पर पानी जैसे धब्बे, फल पर भूरे सख्त धब्बे।"),
+        CropDisease("टमाटर / Tomato", "बैक्टीरियल विल्ट", "पौधा हरा रहते अचानक मुरझाना; तने से दूधिया धारा निकल सकती है।"),
+        CropDisease("टमाटर / Tomato", "लीफ कर्ल वायरस", "पत्तियाँ ऊपर की ओर मुड़ना, छोटी रहना और पौधा बौना होना।"),
+        CropDisease("प्याज / Onion", "पर्पल ब्लॉच / Purple blotch", "पत्तियों पर बैंगनी केंद्र वाले लंबे धब्बे।"),
+        CropDisease("प्याज / Onion", "डाउनी मिल्ड्यू", "पत्तियों पर पीले धब्बे और नम मौसम में धूसर-बैंगनी वृद्धि।"),
+        CropDisease("मिर्च / Chilli", "डाइबैक एवं फल सड़न", "टहनियों का सिरा सूखना और फल पर धँसे काले धब्बे।"),
+        CropDisease("मिर्च / Chilli", "पाउडरी मिल्ड्यू", "पत्तियों पर सफेद पाउडर जैसी परत।"),
+        CropDisease("बैंगन / Brinjal", "फोमोप्सिस झुलसा एवं फल सड़न", "पत्तियों पर गोल धब्बे और फलों पर धँसे सड़े हिस्से।"),
+        CropDisease("मूंगफली / Groundnut", "टिक्का रोग / Leaf spot", "पत्तियों पर छोटे भूरे-काले धब्बे, कभी पीला घेरा।"),
+        CropDisease("मूंगफली / Groundnut", "रस्ट / Rust", "पत्तियों की निचली सतह पर नारंगी-भूरे फफोले।"),
+        CropDisease("मटर / Pea", "पाउडरी मिल्ड्यू", "पत्तियों और फलियों पर सफेद पाउडर जैसी परत।"),
+        CropDisease("मटर / Pea", "एस्कोकाइटा झुलसा", "पत्तियों, तनों और फलियों पर भूरे धब्बे।")
+    )
     val productPhotos = mapOf(
         "Ulala" to "https://in.upl-ltd.com/product_images/ULALA.png",
         "Confidor" to "https://www.cropscience.bayer.in/wp-content/uploads/2024/04/confidor-slide-2.png",
@@ -65,6 +112,7 @@ fun AgroApp() {
     var city by remember { mutableStateOf("") }
     var state by remember { mutableStateOf("") }
     var crop by remember { mutableStateOf("") }
+    var diseaseSearch by remember { mutableStateOf("") }
     var symptoms by remember { mutableStateOf("") }
     var product by remember { mutableStateOf("") }
     var weatherCity by remember { mutableStateOf("") }
@@ -81,6 +129,18 @@ fun AgroApp() {
         Scaffold(topBar = { TopAppBar(title = { Text("🌿 H.K AGRO CHEMICAL", fontWeight = FontWeight.Bold) }) }) { pad ->
             LazyColumn(Modifier.fillMaxSize().padding(pad).padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 item { Text("किसानों के लिए कृषि सहायता | Farmer Support", style = MaterialTheme.typography.titleMedium) }
+                item { Text("सभी प्रमुख फसलों के रोग | Crop Disease Library", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold) }
+                item { OutlinedTextField(diseaseSearch, { diseaseSearch = it }, label = { Text("फसल या बीमारी खोजें / Search crop or disease") }, modifier = Modifier.fillMaxWidth()) }
+                items(diseaseLibrary.filter { diseaseSearch.isBlank() || it.crop.contains(diseaseSearch, true) || it.disease.contains(diseaseSearch, true) || it.signs.contains(diseaseSearch, true) }) { d ->
+                    ElevatedCard(Modifier.fillMaxWidth()) {
+                        Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                            Text(d.crop, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
+                            Text(d.disease, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
+                            Text("पहचान के संकेत: ${d.signs}", style = MaterialTheme.typography.bodySmall)
+                        }
+                    }
+                }
+                item { Text("यह शुरुआती जानकारी है, पक्की पहचान नहीं। समान लक्षण कीट, पोषण की कमी या मौसम से भी हो सकते हैं। फोटो और खेत की जाँच के बाद कृषि विशेषज्ञ से पुष्टि करें।", style = MaterialTheme.typography.bodySmall) }
                 item { Text("मौसम की जानकारी | Weather", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold) }
                 item { OutlinedTextField(weatherCity, { weatherCity = it }, label = { Text("शहर / City") }, modifier = Modifier.fillMaxWidth()) }
                 item {
