@@ -9,6 +9,7 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
 import android.graphics.BitmapFactory
+import coil.compose.AsyncImage
 import androidx.compose.foundation.Image
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.foundation.layout.*
@@ -36,7 +37,7 @@ fun AgroApp() {
     val context = LocalContext.current
     val categories = listOf("कीटनाशक / Insecticides", "फफूंदनाशक / Fungicides", "खरपतवारनाशक / Herbicides", "पोषक तत्व / Nutrients", "बीज एवं अन्य / Seeds & Others")
     data class AgroProduct(val company: String, val name: String, val type: String, val note: String, val url: String)
-    val products = listOf(
+    val productPhotos = mapOf(\n        "Ulala" to "https://in.upl-ltd.com/product_images/ULALA.png",\n        "Confidor" to "https://www.cropscience.bayer.in/wp-content/uploads/2024/04/confidor-slide-2.png",\n        "Nativo" to "https://d21wnpygiixlkt.cloudfront.net/assets/Crop%20Protection%20Content/CP%20products/Fungicides%20final%20packshots/Nativo-new%20packshot.jpg",\n        "Vesnit Complete" to "https://crop-protection.basf.in/sites/basf.in/files/inline-images/Vesnit%20Complete%201.2%20L.png",\n        "Acrobat Complete" to "https://dujjhct8zer0r.cloudfront.net/media/prod_image/16630752271766492492.webp"\n    )\n    val products = listOf(
         AgroProduct("UPL", "Ulala", "कीटनाशक / Insecticide", "कंपनी के अनुसार: रस चूसने वाले कीटों के लिए। फसल और कीट के अनुसार लेबल जाँचें।", "https://www.upl-ltd.com/in"),
         AgroProduct("UPL", "Saaf", "फफूंदनाशक / Fungicide", "कंपनी के अनुसार: फफूंदजनित रोगों के लिए उत्पाद।", "https://www.upl-ltd.com/in"),
         AgroProduct("UPL", "Sweep Power", "खरपतवारनाशक / Herbicide", "खरपतवार नियंत्रण उत्पाद; फसल-विशिष्ट लेबल देखें।", "https://www.upl-ltd.com/in/crop-protection"),
@@ -132,7 +133,7 @@ fun AgroApp() {
                         } catch (_: Exception) { }
                     }, modifier = Modifier.fillMaxWidth()) { Text("जानकारी और फोटो WhatsApp पर भेजें / Send") }
                 }
-                item { Text("नोट: इस सूची के उत्पाद नाम कंपनियों की आधिकारिक वेबसाइटों से लिए गए हैं। पैक फोटो, कीमत और स्टॉक अभी दुकान के सत्यापित कैटलॉग से जोड़ने होंगे। ग्राहक की जानकारी अभी WhatsApp के जरिए भेजी जाती है; यह क्लाउड एडमिन डेटाबेस नहीं है।", style = MaterialTheme.typography.bodySmall) }
+                item { Text("नोट: इस सूची के उत्पाद नाम कंपनियों की आधिकारिक वेबसाइटों से लिए गए हैं। कुछ उत्पादों की असली पैक फोटो कंपनियों के आधिकारिक पेजों से दिखाई जाती हैं; बाकी फोटो, कीमत और स्टॉक दुकान के सत्यापित कैटलॉग से जोड़ने होंगे। ग्राहक की जानकारी अभी WhatsApp के जरिए भेजी जाती है; यह क्लाउड एडमिन डेटाबेस नहीं है।", style = MaterialTheme.typography.bodySmall) }
             }
         }
     }
