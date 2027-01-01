@@ -373,8 +373,22 @@ fun AgroApp() {
                         Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                             Text("लक्षणों से शुरुआती सलाह / Symptom-based guidance", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
                             Text("गेहूँ के लक्षण ऊपर लिखें—जैसे पीली धारियाँ, नारंगी फफोले, पौधा मुरझाना या बालियों में काला चूर्ण।", style = MaterialTheme.typography.bodySmall)
-                            Button(onClick = { aiResult = getWheatSymptomAdvice(crop, symptoms) }, modifier = Modifier.fillMaxWidth()) {
-                                Text("लक्षण देखकर सलाह दें / Get guidance")
+                            Button(onClick = {
+                                val cropMatches = diseaseLibrary.filter { it.crop.contains(crop.trim(), ignoreCase = true) || (canonicalCropName(it.crop) == canonicalCropName(crop) && canonicalCropName(crop).isNotBlank()) }
+                                val symptomWords = symptoms.lowercase(java.util.Locale.ROOT).split(Regex("[^\\p{L}\\p{N}]+")).filter { it.length >= 3 }
+                                val symptomMatches = if (symptomWords.isEmpty()) emptyList() else cropMatches.filter { entry ->
+                                    val searchable = (entry.disease + " " + entry.signs).lowercase(java.util.Locale.ROOT)
+                                    symptomWords.any { word -> searchable.contains(word) }
+                                }
+                                aiResult = when {
+                                    crop.isBlank() -> "पहले फसल का नाम लिखें।"
+                                    cropMatches.isEmpty() -> "इस फसल की रोग-संदर्भ सूची अभी उपलब्ध नहीं है। साफ फोटो लेकर KVK/कृषि विशेषज्ञ से पुष्टि करें।"
+                                    symptoms.isBlank() -> "इस फसल के लिए उपलब्ध रोग-संदर्भ:\\n" + cropMatches.joinToString("\\n") { "• ${it.disease}: ${it.signs}" } + "\\n\\nलक्षण लिखें तो मिलते-जुलते संदर्भ दिखेंगे। यह पक्की पहचान नहीं है।"
+                                    symptomMatches.isNotEmpty() -> "लक्षणों से मिलते-जुलते संदर्भ (पुष्टि नहीं):\\n" + symptomMatches.joinToString("\\n") { "• ${it.disease}: ${it.signs}" } + "\\n\\nकृपया KVK/कृषि विशेषज्ञ से पुष्टि करें; केवल इस आधार पर दवा न चुनें।"
+                                    else -> "आपके लिखे लक्षणों से इस फसल की सूची में सीधा मेल नहीं मिला। पूरी फसल और प्रभावित हिस्से की साफ फोटो लेकर KVK/कृषि विशेषज्ञ से पुष्टि करें।"
+                                }
+                            }, modifier = Modifier.fillMaxWidth()) {
+                                Text("फसल के लक्षण और रोग मिलाएँ / Match crop symptoms")
                             }
                         }
                     }
