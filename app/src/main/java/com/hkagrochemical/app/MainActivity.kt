@@ -140,7 +140,16 @@ fun AgroApp() {
                         }
                     }
                 }
-                item { Text("यह शुरुआती जानकारी है, पक्की पहचान नहीं। समान लक्षण कीट, पोषण की कमी या मौसम से भी हो सकते हैं। फोटो और खेत की जाँच के बाद कृषि विशेषज्ञ से पुष्टि करें।", style = MaterialTheme.typography.bodySmall) }
+                item {
+                    ElevatedCard(Modifier.fillMaxWidth()) {
+                        Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                            Text("पुष्टि की स्थिति: अभी पुष्टि बाकी है / Status: NOT CONFIRMED", color = MaterialTheme.colorScheme.error, fontWeight = FontWeight.Bold)
+                            Text("यह 17 प्रमुख फसलों की शुरुआती रोग-संदर्भ सूची है, अंतिम निदान नहीं। केवल फोटो या लक्षण देखकर बीमारी पक्की नहीं मानी जाएगी।")
+                            Text("पुष्टि के लिए: (1) पूरी फसल और प्रभावित पत्ते/तने/फल की साफ फोटो लें, (2) खेत में रोग का फैलाव और हाल की सिंचाई/मौसम देखें, (3) जरूरत पर कृषि विज्ञान केंद्र या कृषि विशेषज्ञ से नमूने की जाँच कराएँ।")
+                            Text("विशेषज्ञ की जाँच के बाद ही बीमारी को पुष्ट मानें। तब तक कोई दवा या खुराक केवल इस सूची के आधार पर न चुनें।")
+                        }
+                    }
+                }
                 item { Text("मौसम की जानकारी | Weather", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold) }
                 item { OutlinedTextField(weatherCity, { weatherCity = it }, label = { Text("शहर / City") }, modifier = Modifier.fillMaxWidth()) }
                 item {
