@@ -47,7 +47,7 @@ class MainActivity : ComponentActivity() {
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun AgroApp() {
+fun LegacyAgroApp() {
     val context = LocalContext.current
     val categories = listOf("कीटनाशक / Insecticides", "फफूंदनाशक / Fungicides", "खरपतवारनाशक / Herbicides", "पोषक तत्व / Nutrients", "बीज एवं अन्य / Seeds & Others")
     data class AgroProduct(val company: String, val name: String, val type: String, val note: String, val url: String)
