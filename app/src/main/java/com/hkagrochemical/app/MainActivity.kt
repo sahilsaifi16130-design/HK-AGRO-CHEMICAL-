@@ -109,7 +109,19 @@ fun AgroApp() {
         "Roundup Speed" to "https://d21wnpygiixlkt.cloudfront.net/assets/Crop%20Protection%20Content/CP%20products/Herbicides%20final%20packshots/Roundup-Speed-Packshot.jpg",
         "Vesnit Complete" to "https://crop-protection.basf.in/sites/basf.in/files/inline-images/Vesnit%20Complete%201.2%20L.png",
         "Acrobat Complete" to "https://dujjhct8zer0r.cloudfront.net/media/prod_image/16630752271766492492.webp",
-        "Exponus" to "https://crop-protection.basf.in/sites/basf.in/files/2022-06/17_ml_dlb.png"
+        "Exponus" to "https://crop-protection.basf.in/sites/basf.in/files/2022-06/17_ml_dlb.png",
+        "Mn-Chel" to "https://ariesagro.com/wp-content/uploads/2022/11/mnchel-3.png",
+        "ProZinc" to "https://ariesagro.com/wp-content/uploads/2022/11/Group-1000005249.png",
+        "Chelamin Gold" to "https://ariesagro.com/wp-content/uploads/2022/11/Chelamin-Gold_New-low-663x1024.png",
+        "Calpro" to "https://ariesagro.com/wp-content/uploads/2022/11/calpro.png",
+        "Chelacop" to "https://ariesagro.com/wp-content/uploads/2022/11/chelacop-250gm.png",
+        "Chelamag" to "https://ariesagro.com/wp-content/uploads/2022/11/chelamag-2.png",
+        "Chelacal" to "https://ariesagro.com/wp-content/uploads/2022/11/chelacal-1kg.png",
+        "Chelafer" to "https://ariesagro.com/wp-content/uploads/2022/11/chelafer-500gm-2-1-1.png",
+        "Agromin Gold" to "https://ariesagro.com/wp-content/uploads/2022/11/Agromin-Gold-2.png",
+        "Abacin" to "https://www.crystalcropprotection.com/images/cropProtection/160066896120200921.jpg",
+        "Spinoace" to "https://insecticidesindia.com/wp-content/uploads/2026/07/Spinoace-1-1-768x1671.png",
+        "Granuvia" to "https://insecticidesindia.com/wp-content/uploads/2026/07/Granuvia-Pack-front-11-768x768.png"
     )
     val products = listOf(
         AgroProduct("UPL", "Ulala", "कीटनाशक / Insecticide", "कंपनी के अनुसार: रस चूसने वाले कीटों के लिए। फसल और कीट के अनुसार लेबल जाँचें।", "https://www.upl-ltd.com/in"),
@@ -125,7 +137,25 @@ fun AgroApp() {
         AgroProduct("Bayer", "Roundup Speed", "खरपतवारनाशक / Herbicide", "आधिकारिक Bayer उत्पाद सूची में उपलब्ध; उपयोग से पहले फसल/स्थान की अनुमति जाँचें।", "https://www.bayercropscience.in/en/all-products"),
         AgroProduct("BASF", "Vesnit Complete", "खरपतवारनाशक / Herbicide", "BASF के आधिकारिक भारतीय कैटलॉग में सूचीबद्ध। लेबल और फसल की अनुमति जाँचें।", "https://crop-protection.basf.in/hi/Herbicide/Vesnit"),
         AgroProduct("BASF", "Acrobat Complete", "फफूंदनाशक / Fungicide", "BASF फसल सुरक्षा उत्पाद; आधिकारिक जानकारी और लेबल देखें।", "https://crop-protection.basf.in/en/product-information"),
-        AgroProduct("BASF", "Exponus", "कीटनाशक / Insecticide", "BASF के आधिकारिक भारतीय पोर्टल पर उत्पाद जानकारी उपलब्ध।", "https://crop-protection.basf.in/en")
+        AgroProduct("BASF", "Exponus", "कीटनाशक / Insecticide", "BASF के आधिकारिक भारतीय पोर्टल पर उत्पाद जानकारी उपलब्ध।", "https://crop-protection.basf.in/en"),
+        AgroProduct("Aries Agro", "Mn-Chel", "पोषक तत्व / Micronutrient", "मैंगनीज EDTA आधारित पौध पोषण उत्पाद।", "https://ariesagro.com/mn-chel/"),
+        AgroProduct("Aries Agro", "Agromin Gold", "पोषक तत्व / Micronutrient", "माइक्रोन्यूट्रिएंट मिश्रण; आधिकारिक उत्पाद विवरण देखें।", "https://ariesagro.com/agromin-gold/"),
+        AgroProduct("Aries Agro", "ProZinc", "पोषक तत्व / Micronutrient", "जिंक आधारित पौध पोषण उत्पाद।", "https://ariesagro.com/product-filter/"),
+        AgroProduct("Aries Agro", "Chelamin Gold", "पोषक तत्व / Micronutrient", "जिंक EDTA आधारित माइक्रोन्यूट्रिएंट।", "https://ariesagro.com/product-filter/"),
+        AgroProduct("Aries Agro", "Calpro", "पोषक तत्व / Micronutrient", "कैल्शियम आधारित पौध पोषण उत्पाद।", "https://ariesagro.com/product-filter/"),
+        AgroProduct("Aries Agro", "Chelacop", "पोषक तत्व / Micronutrient", "कॉपर EDTA आधारित माइक्रोन्यूट्रिएंट।", "https://ariesagro.com/product-filter/"),
+        AgroProduct("Aries Agro", "Chelamag", "पोषक तत्व / Micronutrient", "मैग्नीशियम EDTA आधारित माइक्रोन्यूट्रिएंट।", "https://ariesagro.com/product-filter/"),
+        AgroProduct("Aries Agro", "Chelacal", "पोषक तत्व / Micronutrient", "कैल्शियम EDTA आधारित माइक्रोन्यूट्रिएंट।", "https://ariesagro.com/product-filter/"),
+        AgroProduct("Aries Agro", "Chelafer", "पोषक तत्व / Micronutrient", "आयरन EDTA आधारित माइक्रोन्यूट्रिएंट।", "https://ariesagro.com/product-filter/"),
+        AgroProduct("Crystal Crop Protection", "Abacin", "कीटनाशक / Insecticide", "Crystal के आधिकारिक उत्पाद पोर्टल पर सूचीबद्ध। फसल/कीट का लेबल जाँचें।", "https://www.crystalcropprotection.com/cropprotection"),
+        AgroProduct("Crystal Crop Protection", "Bavistin", "फफूंदनाशक / Fungicide", "Crystal का प्रमुख ब्रांड; सही फसल और रोग के लिए लेबल जाँचें।", "https://www.crystalcropprotection.com/cropprotection"),
+        AgroProduct("Crystal Crop Protection", "Dursban", "कीटनाशक / Insecticide", "Crystal के आधिकारिक उत्पाद पोर्टल पर सूचीबद्ध। लेबल निर्देश देखें।", "https://www.crystalcropprotection.com/cropprotection"),
+        AgroProduct("Crystal Crop Protection", "Proclaim", "कीटनाशक / Insecticide", "Crystal के आधिकारिक उत्पाद पोर्टल पर सूचीबद्ध। लेबल निर्देश देखें।", "https://www.crystalcropprotection.com/cropprotection"),
+        AgroProduct("Tractor Brand (IIL)", "Spinoace", "कीटनाशक / Insecticide", "Insecticides India के आधिकारिक पेज पर उत्पाद विवरण उपलब्ध।", "https://insecticidesindia.com/spinoace/"),
+        AgroProduct("Tractor Brand (IIL)", "Granuvia", "कीटनाशक / Insecticide", "धान के लिए आधिकारिक उत्पाद विवरण देखें; लेबल निर्देश मानें।", "https://insecticidesindia.com/granuvia/"),
+        AgroProduct("Tractor Brand (IIL)", "Sparcle", "कीटनाशक / Insecticide", "Tractor Brand की आधिकारिक उत्पाद सूची में उपलब्ध।", "https://insecticidesindia.com/insecticide/"),
+        AgroProduct("Tractor Brand (IIL)", "Victor Gold", "कीटनाशक / Insecticide", "Tractor Brand की आधिकारिक उत्पाद सूची में उपलब्ध।", "https://insecticidesindia.com/insecticide/"),
+        AgroProduct("Tractor Brand (IIL)", "Shinwa", "कीटनाशक / Insecticide", "Tractor Brand की आधिकारिक उत्पाद सूची में उपलब्ध।", "https://insecticidesindia.com/insecticide/")
     )
     var name by remember { mutableStateOf("") }
     var mobile by remember { mutableStateOf("") }
