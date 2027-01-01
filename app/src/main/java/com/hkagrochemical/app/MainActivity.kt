@@ -224,6 +224,17 @@ fun AgroApp() {
                 item { OutlinedTextField(crop, { crop = it }, label = { Text("फसल का नाम / Crop") }, modifier = Modifier.fillMaxWidth()) }
                 item { OutlinedTextField(symptoms, { symptoms = it }, label = { Text("बीमारी या लक्षण / Symptoms") }, modifier = Modifier.fillMaxWidth(), minLines = 3) }
                 item {
+                    ElevatedCard(Modifier.fillMaxWidth()) {
+                        Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                            Text("लक्षणों से शुरुआती सलाह / Symptom-based guidance", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                            Text("गेहूँ के लक्षण ऊपर लिखें—जैसे पीली धारियाँ, नारंगी फफोले, पौधा मुरझाना या बालियों में काला चूर्ण।", style = MaterialTheme.typography.bodySmall)
+                            Button(onClick = { aiResult = getWheatSymptomAdvice(crop, symptoms) }, modifier = Modifier.fillMaxWidth()) {
+                                Text("लक्षण देखकर सलाह दें / Get guidance")
+                            }
+                        }
+                    }
+                }
+                item {
                     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         Button(onClick = {
                             val values = ContentValues().apply {
@@ -322,6 +333,29 @@ private fun fetchWeather(city: String): String {
     } catch (_: Exception) { "मौसम उपलब्ध नहीं। इंटरनेट कनेक्शन जाँचें और दोबारा प्रयास करें। / Weather unavailable." }
 }
 
+
+
+private fun getWheatSymptomAdvice(crop: String, symptoms: String): String {
+    val cropKey = crop.lowercase(java.util.Locale.ROOT)
+    val text = symptoms.lowercase(java.util.Locale.ROOT)
+    if (!(cropKey.contains("गेह") || cropKey.contains("wheat"))) {
+        return "यह शुरुआती सलाह अभी गेहूँ के लिए है। फसल का नाम गेहूँ लिखें।"
+    }
+    if (text.isBlank()) return "लक्षण लिखें—पीली धारियाँ, नारंगी फफोले, मुरझाना या बालियों में काला चूर्ण।"
+    val rust = listOf("पीली धार", "पीली लाइन", "नारंगी", "फफोले", "जंग", "rust", "yellow stripe").any { text.contains(it) }
+    val smut = listOf("काला चूर्ण", "काली बाली", "बालियों में काला", "loose smut").any { text.contains(it) }
+    val bunt = listOf("दाना काला", "दाने काले", "मछली जैसी", "karnal bunt").any { text.contains(it) }
+    val wilt = listOf("मुरझा", "सूख", "जड़ सड़", "wilt", "root rot").any { text.contains(it) }
+    val out = StringBuilder("गेहूँ के लक्षणों पर शुरुआती رہنمائی — पक्की पहचान नहीं\n")
+    if (rust) out.append("• पीली धारियों के साथ पीले/नारंगी उभरे फफोले हों तो पीला/भूरा रतुआ संभव है। पत्ती की दोनों सतहों की फोटो लें।\n")
+    if (smut) out.append("• बालियों में दानों की जगह काला चूर्ण हो तो ढीला कंडुआ/कंडुआ रोग की जाँच कराएँ।\n")
+    if (bunt) out.append("• दानों पर काला चूर्ण या मछली जैसी गंध हो तो करनाल बंट सहित दाना रोगों की जाँच जरूरी है।\n")
+    if (wilt) out.append("• पौधा मुरझाए/सूखे तो जड़, तने का आधार, जल निकास और पोषण भी जाँचें; कारण केवल रोग नहीं हो सकता।\n")
+    if (!rust && !smut && !bunt && !wilt) out.append("• लिखे लक्षण किसी एक रोग की पुष्टि नहीं करते। प्रभावित पत्ती के दोनों तरफ, तने के आधार और पूरे खेत की फोटो लें।\n")
+    out.append("\nअगला कदम: प्रभावित पौधे का नमूना नजदीकी KVK/कृषि विशेषज्ञ को दिखाएँ और रोग का खेत में फैलाव नोट करें।\n")
+    out.append("दवाई: बिना पुष्टि और गेहूँ के लिए भारत में स्वीकृत लेबल जाँचे कोई स्प्रे या मात्रा तय न करें। यह शुरुआती मार्गदर्शन है, AI निदान नहीं।")
+    return out.toString()
+}
 
 private fun canonicalCropName(value: String): String {
     val v = value.lowercase(java.util.Locale.ROOT).replace("_", " ").replace("-", " ").trim()
