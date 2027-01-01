@@ -165,6 +165,7 @@ fun AgroApp() {
     var diseaseSearch by remember { mutableStateOf("") }
     var productSearch by remember { mutableStateOf("") }
     var selectedProductCategory by remember { mutableStateOf("सभी") }
+    var selectedTab by remember { mutableStateOf("होम") }
     var symptoms by remember { mutableStateOf("") }
     var product by remember { mutableStateOf("") }
     var weatherCity by remember { mutableStateOf("") }
@@ -200,7 +201,7 @@ fun AgroApp() {
     val productPreview = remember(productPhoto) { productPhoto?.let { uri -> try { context.contentResolver.openInputStream(uri)?.use { BitmapFactory.decodeStream(it)?.asImageBitmap() } } catch (_: Exception) { null } } }
 
     MaterialTheme(colorScheme = lightColorScheme(primary = androidx.compose.ui.graphics.Color(0xFF287A3D))) {
-        Scaffold(topBar = { TopAppBar(title = { Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) { Image(painter = painterResource(id = R.drawable.hk_agro_logo), contentDescription = "H.K Agro Chemical logo", modifier = Modifier.size(36.dp)); Text("H.K AGRO CHEMICAL", fontWeight = FontWeight.Bold) } }) }) { pad ->
+        Scaffold(topBar = { TopAppBar(title = { Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) { Image(painter = painterResource(id = R.drawable.hk_agro_logo), contentDescription = "H.K Agro Chemical logo", modifier = Modifier.size(36.dp)); Text("H.K AGRO CHEMICAL", fontWeight = FontWeight.Bold) } }) }, bottomBar = { NavigationBar { listOf("होम", "स्कैन", "रोग", "उत्पाद", "मौसम", "और").forEach { tab -> NavigationBarItem(selected = selectedTab == tab, onClick = { selectedTab = tab }, icon = { Text(when(tab) { "होम" -> "⌂"; "स्कैन" -> "◎"; "रोग" -> "✿"; "उत्पाद" -> "▣"; "मौसम" -> "☀"; else -> "⋯" }) }, label = { Text(tab) }) } } }) { pad ->
             LazyColumn(Modifier.fillMaxSize().padding(pad).padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 item { Text("किसानों के लिए कृषि सहायता | Farmer Support", style = MaterialTheme.typography.titleMedium) }
                 item {
@@ -215,6 +216,7 @@ fun AgroApp() {
                         }
                     }
                 }
+                if (selectedTab == "उत्पाद") {
                 item { Text("उत्पाद श्रेणियाँ | Product Categories", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold) }
                 items(categories) { c -> ElevatedCard(Modifier.fillMaxWidth()) { Text(c, Modifier.padding(16.dp), fontWeight = FontWeight.SemiBold) } }
                 item { Text("कंपनी उत्पाद कैटलॉग | Company Products", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold) }
@@ -250,6 +252,8 @@ fun AgroApp() {
                         }
                     }
                 }
+                }
+                if (selectedTab == "रोग") {
                 item { Text("सभी प्रमुख फसलों के रोग | Crop Disease Library", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold) }
                 item { OutlinedTextField(diseaseSearch, { diseaseSearch = it }, label = { Text("फसल या बीमारी खोजें / Search crop or disease") }, modifier = Modifier.fillMaxWidth()) }
                 items(diseaseLibrary.filter { diseaseSearch.isBlank() || it.crop.contains(diseaseSearch, true) || it.disease.contains(diseaseSearch, true) || it.signs.contains(diseaseSearch, true) }) { d ->
@@ -271,6 +275,8 @@ fun AgroApp() {
                         }
                     }
                 }
+                }
+                if (selectedTab == "मौसम") {
                 item { Text("मौसम की जानकारी | Weather", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold) }
                 item { OutlinedTextField(weatherCity, { weatherCity = it }, label = { Text("शहर / City") }, modifier = Modifier.fillMaxWidth()) }
                 item {
@@ -283,6 +289,7 @@ fun AgroApp() {
                     }, modifier = Modifier.fillMaxWidth()) { Text(if (loadingWeather) "मौसम देखा जा रहा है..." else "मौसम देखें / Get Weather") }
                 }
                 item { ElevatedCard(Modifier.fillMaxWidth()) { Text(weather, Modifier.padding(16.dp)) } }
+                }
                 item {
                     Text("🌱 स्मार्ट फसल देखभाल योजना | Smart Crop Care Plan", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
                     ElevatedCard(Modifier.fillMaxWidth()) {
@@ -297,6 +304,7 @@ fun AgroApp() {
                         }
                     }
                 }
+                if (selectedTab == "स्कैन") {
                 item { Text("फसल की बीमारी / Crop Problem", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold) }
                 item { OutlinedTextField(crop, { crop = it }, label = { Text("फसल का नाम / Crop") }, modifier = Modifier.fillMaxWidth()) }
                 item { OutlinedTextField(symptoms, { symptoms = it }, label = { Text("बीमारी या लक्षण / Symptoms") }, modifier = Modifier.fillMaxWidth(), minLines = 3) }
@@ -363,6 +371,8 @@ fun AgroApp() {
                     Text("ध्यान दें: यह केवल संभावित पहचान है, पक्की बीमारी या दवा की सलाह नहीं। मॉडल सीमित फसलों/रोगों पर प्रशिक्षित है; कम भरोसे या गलत परिणाम की स्थिति में कृषि विशेषज्ञ/KVK से पुष्टि करें। दवा और मात्रा केवल स्वीकृत लेबल देखकर तय करें।", style = MaterialTheme.typography.bodySmall)
                     Text("फोटो अभी ऐप में दिखाई जाएगी। बीमारी की AI पहचान अगला अलग फीचर है; फोटो देखकर अभी अपने-आप दवा तय नहीं होती।", style = MaterialTheme.typography.bodySmall)
                 }
+                }
+                if (selectedTab == "और") {
                 item { Text("दवाई / Product Photo", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold) }
                 item { OutlinedTextField(product, { product = it }, label = { Text("दवाई / उत्पाद का नाम") }, modifier = Modifier.fillMaxWidth()) }
                 item {
@@ -392,6 +402,7 @@ fun AgroApp() {
                             }
                         } catch (_: Exception) { }
                     }, modifier = Modifier.fillMaxWidth()) { Text("जानकारी और फोटो WhatsApp पर भेजें / Send") }
+                }
                 }
                 item { Text("नोट: इस सूची के उत्पाद नाम कंपनियों की आधिकारिक वेबसाइटों से लिए गए हैं। कुछ उत्पादों की असली पैक फोटो कंपनियों के आधिकारिक पेजों से दिखाई जाती हैं; बाकी फोटो, कीमत और स्टॉक दुकान के सत्यापित कैटलॉग से जोड़ने होंगे। ग्राहक की जानकारी अभी WhatsApp के जरिए भेजी जाती है; यह क्लाउड एडमिन डेटाबेस नहीं है।", style = MaterialTheme.typography.bodySmall) }
             }
