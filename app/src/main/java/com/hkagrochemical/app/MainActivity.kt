@@ -164,6 +164,7 @@ fun AgroApp() {
     var crop by remember { mutableStateOf("") }
     var diseaseSearch by remember { mutableStateOf("") }
     var productSearch by remember { mutableStateOf("") }
+    var selectedProductCategory by remember { mutableStateOf("सभी") }
     var symptoms by remember { mutableStateOf("") }
     var product by remember { mutableStateOf("") }
     var weatherCity by remember { mutableStateOf("") }
@@ -218,7 +219,20 @@ fun AgroApp() {
                 items(categories) { c -> ElevatedCard(Modifier.fillMaxWidth()) { Text(c, Modifier.padding(16.dp), fontWeight = FontWeight.SemiBold) } }
                 item { Text("कंपनी उत्पाद कैटलॉग | Company Products", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold) }
                 item { OutlinedTextField(productSearch, { productSearch = it }, label = { Text("दवा / कंपनी / श्रेणी खोजें") }, modifier = Modifier.fillMaxWidth()) }
-                items(products.filter { productSearch.isBlank() || it.name.contains(productSearch, true) || it.company.contains(productSearch, true) || it.type.contains(productSearch, true) || it.note.contains(productSearch, true) }) { p ->
+                item {
+                    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                        Text("श्रेणी चुनें", style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.SemiBold)
+                        Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                            listOf("सभी", "कीटनाशक", "फफूंदनाशक", "खरपतवारनाशक", "पोषक तत्व").forEach { category ->
+                                FilterChip(selected = selectedProductCategory == category, onClick = { selectedProductCategory = category }, label = { Text(category) })
+                            }
+                        }
+                    }
+                }
+                items(products.filter { p ->
+                    (productSearch.isBlank() || p.name.contains(productSearch, true) || p.company.contains(productSearch, true) || p.type.contains(productSearch, true) || p.note.contains(productSearch, true)) &&
+                    (selectedProductCategory == "सभी" || p.type.contains(selectedProductCategory, true))
+                }) { p ->
                     ElevatedCard(Modifier.fillMaxWidth()) {
                         Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                             productPhotos[p.name]?.let { photo ->
