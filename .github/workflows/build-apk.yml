@@ -1,4 +1,4 @@
-name: Build H.K Agro Chemical APK
+name: Build H.K Agro Chemical APK and AAB
 
 on:
   workflow_dispatch:
@@ -46,8 +46,16 @@ jobs:
       - name: Build debug APK
         working-directory: ${{ env.PROJECT_DIR }}
         run: gradle --no-daemon -I "$RUNNER_TEMP/jvm-target.gradle" assembleDebug
+      - name: Build release Android App Bundle
+        working-directory: ${{ env.PROJECT_DIR }}
+        run: gradle --no-daemon -I "$RUNNER_TEMP/jvm-target.gradle" bundleRelease
       - uses: actions/upload-artifact@v4
         with:
           name: HK-Agro-Chemical-debug-apk
           path: ${{ env.PROJECT_DIR }}/app/build/outputs/apk/debug/*.apk
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        with:
+          name: HK-Agro-Chemical-release-aab
+          path: ${{ env.PROJECT_DIR }}/app/build/outputs/bundle/release/*.aab
           if-no-files-found: error
