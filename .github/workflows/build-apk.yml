@@ -13,11 +13,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Extract Android project
-        run: |
-          unzip -q HK_Agro_Chemical_Android_Starter.zip -d extracted
-          test -f extracted/HKAgroChemicalAndroid/settings.gradle.kts
-          echo "PROJECT_DIR=$GITHUB_WORKSPACE/extracted/HKAgroChemicalAndroid" >> "$GITHUB_ENV"
+      - name: Use repository Android project
+        run: echo "PROJECT_DIR=$GITHUB_WORKSPACE" >> "$GITHUB_ENV"
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
