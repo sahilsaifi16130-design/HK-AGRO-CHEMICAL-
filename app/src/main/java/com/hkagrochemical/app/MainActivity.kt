@@ -178,6 +178,7 @@ fun AgroApp() {
     var cropPhoto by remember { mutableStateOf<Uri?>(null) }
     var cropCameraPhoto by remember { mutableStateOf<ImageBitmap?>(null) }
     var aiConsent by remember { mutableStateOf(false) }
+    var customerDataConsent by remember { mutableStateOf(false) }
     var aiTask by remember { mutableStateOf("रोग") }
     var aiLoading by remember { mutableStateOf(false) }
     var aiResult by remember { mutableStateOf("फोटो चुनकर सहमति दें, फिर AI जाँच चलाएँ।") }
@@ -459,8 +460,12 @@ fun AgroApp() {
                 item { OutlinedTextField(city, { city = it }, label = { Text("शहर / City") }, modifier = Modifier.fillMaxWidth()) }
                 item { OutlinedTextField(state, { state = it }, label = { Text("राज्य / State") }, modifier = Modifier.fillMaxWidth()) }
                 item {
-                    Text("आपकी दी गई जानकारी और चुनी गई फोटो WhatsApp पर भेजी जाएगी। फोटो से बीमारी की पक्की पहचान या दवा की खुराक ऐप अपने-आप तय नहीं करता। उत्पाद का लेबल और कृषि विशेषज्ञ की सलाह मानें।", style = MaterialTheme.typography.bodySmall)
-                    Button(onClick = {
+                    Text("आपकी दी गई जानकारी और चुनी गई फोटो केवल आपके द्वारा भेजने पर WhatsApp के जरिए दुकान तक जाएगी। ऐप छिपकर लोकेशन या निजी जानकारी एकत्र नहीं करता। फोटो से बीमारी की पक्की पहचान या दवा की खुराक तय नहीं होती।", style = MaterialTheme.typography.bodySmall)
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Checkbox(checked = customerDataConsent, onCheckedChange = { customerDataConsent = it })
+                        Text("मैं सहमति देता/देती हूँ कि मेरे द्वारा भरी जानकारी WhatsApp पर दुकान को भेजी जाए।")
+                    }
+                    Button(enabled = customerDataConsent && name.isNotBlank() && mobile.filter { it.isDigit() }.length == 10 && city.isNotBlank() && state.isNotBlank(), onClick = {
                         val msg = "H.K AGRO CHEMICAL enquiry\nName: $name\nMobile: $mobile\nCity/State: $city, $state\nCrop: $crop\nSymptoms: $symptoms\nProduct: $product\nWeather city: $weatherCity\nWeather: $weather"
                         val uris = listOfNotNull(cropPhoto, productPhoto)
                         try {
