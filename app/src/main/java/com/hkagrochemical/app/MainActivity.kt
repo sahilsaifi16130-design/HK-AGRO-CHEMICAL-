@@ -1,6 +1,8 @@
 package com.hkagrochemical.app
 
 import android.content.Intent
+import android.content.ContentValues
+import android.provider.MediaStore
 import android.net.Uri
 import android.os.Bundle
 import androidx.activity.ComponentActivity
@@ -136,7 +138,18 @@ fun AgroApp() {
     val scope = rememberCoroutineScope()
     var productPhoto by remember { mutableStateOf<Uri?>(null) }
     val cropPicker = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { cropPhoto = it; cropCameraPhoto = null }
-    val cropCamera = rememberLauncherForActivityResult(ActivityResultContracts.TakePicturePreview()) { bitmap -> cropCameraPhoto = bitmap?.asImageBitmap(); if (bitmap != null) cropPhoto = null }
+    var cameraOutputUri by remember { mutableStateOf<Uri?>(null) }
+    val cropCamera = rememberLauncherForActivityResult(ActivityResultContracts.TakePicture()) { success ->
+        val uri = cameraOutputUri
+        if (success && uri != null) {
+            cropPhoto = uri
+            cropCameraPhoto = null
+            aiResult = "कैमरे की पूरी गुणवत्ता वाली फोटो तैयार है। अब AI जाँच चलाएँ।"
+        } else {
+            uri?.let { context.contentResolver.delete(it, null, null) }
+            aiResult = "फोटो नहीं ली जा सकी। कृपया दोबारा कोशिश करें।"
+        }
+    }
     val productPicker = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { productPhoto = it }
     val cropPreview = remember(cropPhoto) { cropPhoto?.let { uri -> try { context.contentResolver.openInputStream(uri)?.use { BitmapFactory.decodeStream(it)?.asImageBitmap() } } catch (_: Exception) { null } } }
     val cropImageBytes = remember(cropPhoto, cropCameraPhoto) { try { val bmp = cropCameraPhoto?.asAndroidBitmap() ?: cropPhoto?.let { uri -> context.contentResolver.openInputStream(uri)?.use { BitmapFactory.decodeStream(it) } }; bmp?.let { image -> ByteArrayOutputStream().use { out -> image.compress(Bitmap.CompressFormat.JPEG, 85, out); out.toByteArray() } } } catch (_: Exception) { null } }
@@ -212,7 +225,19 @@ fun AgroApp() {
                 item { OutlinedTextField(symptoms, { symptoms = it }, label = { Text("बीमारी या लक्षण / Symptoms") }, modifier = Modifier.fillMaxWidth(), minLines = 3) }
                 item {
                     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Button(onClick = { cropCamera.launch(null) }, modifier = Modifier.fillMaxWidth()) { Text("📷 कैमरा खोलें और फसल की फोटो लें / Take crop photo") }
+                        Button(onClick = {
+                            val values = ContentValues().apply {
+                                put(MediaStore.Images.Media.DISPLAY_NAME, "HKAgroCrop-${System.currentTimeMillis()}.jpg")
+                                put(MediaStore.Images.Media.MIME_TYPE, "image/jpeg")
+                            }
+                            val uri = context.contentResolver.insert(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, values)
+                            if (uri != null) {
+                                cameraOutputUri = uri
+                                cropCamera.launch(uri)
+                            } else {
+                                aiResult = "कैमरा फोटो सेव नहीं हो सकी। स्टोरेज उपलब्धता जाँचें।"
+                            }
+                        }, modifier = Modifier.fillMaxWidth()) { Text("📷 कैमरा खोलें और पूरी गुणवत्ता वाली फोटो लें / Take full-resolution crop photo") }
                         OutlinedButton(onClick = { cropPicker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) }, modifier = Modifier.fillMaxWidth()) { Text(if (cropPhoto == null) "गैलरी से फोटो चुनें / Choose from gallery" else "गैलरी फोटो चुनी गई / Gallery photo selected") }
                     }
                 }
